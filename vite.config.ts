@@ -60,7 +60,7 @@ export default defineConfig(({ mode }) => {
       target: 'es2022',
       rolldownOptions: {
         // Kütüphaneler ayrı parçalarda: uygulama güncellense de telefonda önbellekte kalırlar.
-        output: { codeSplitting: { groups: [{ name: vendorChunk }] } },
+        output: { codeSplitting: { groups: [{ name: vendorChunk, debugName: 'vendor' }] } },
       },
     },
   }

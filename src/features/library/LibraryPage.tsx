@@ -184,7 +184,7 @@ export function LibraryPage() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{dish.name}</span>
                       <span className="block truncate text-xs text-muted">
-                        {dish.protein ? `${PROTEIN_EMOJI[dish.protein]} ` : ''}
+                        {dish.protein && dish.protein !== 'yok' ? `${PROTEIN_EMOJI[dish.protein]} ` : ''}
                         {courseLabel(dish.course)} ·{' '}
                         {lastMade ? tr.addSheet.lastMade(relativeDay(lastMade, today)) : tr.addSheet.neverMade}
                       </span>

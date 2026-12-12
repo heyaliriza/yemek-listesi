@@ -79,7 +79,7 @@ export function DishDetailPage() {
       <div className="space-y-5 px-4">
         <div className="flex flex-wrap gap-2 text-sm">
           {dish.archived && <Tag>{tr.library.archivedBadge}</Tag>}
-          {dish.protein && <Tag>{`${PROTEIN_EMOJI[dish.protein]} ${proteinLabel(dish.protein)}`}</Tag>}
+          {dish.protein && dish.protein !== 'yok' && <Tag>{`${PROTEIN_EMOJI[dish.protein]} ${proteinLabel(dish.protein)}`}</Tag>}
           {dish.tags.map((t) => (
             <Tag key={t}>{`#${t}`}</Tag>
           ))}
