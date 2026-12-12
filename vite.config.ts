@@ -27,8 +27,8 @@ export default defineConfig(({ mode }) => {
         injectRegister: false,
         manifest: {
           id: '/',
-          name: 'Sofra',
-          short_name: 'Sofra',
+          name: 'Yemek Listesi',
+          short_name: 'Yemek Listesi',
           lang: 'tr',
           dir: 'ltr',
           start_url: '/bugun',

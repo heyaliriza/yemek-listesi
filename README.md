@@ -1,4 +1,4 @@
-# Sofra
+# Yemek Listesi
 
 İki kişilik bir hane için haftalık yemek planı. Telefona kurulan bir PWA (Android ve iOS).
 Biri planlar, öbürü görür ve ekleme yapabilir; değişiklikler diğer telefona anında düşer.

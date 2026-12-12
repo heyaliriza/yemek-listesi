@@ -2,7 +2,7 @@
  * Tüm arayüz metinleri. Uygulamada başka yerde sabit Türkçe metin olmamalı.
  */
 export const tr = {
-  appName: 'Sofra',
+  appName: 'Yemek Listesi',
 
   common: {
     add: 'Ekle',

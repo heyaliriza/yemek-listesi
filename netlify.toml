@@ -1,0 +1,8 @@
+# Netlify: derleme ayarları. Güvenlik başlıkları ve SPA yönlendirmesi
+# derleme sırasında dist/_headers ve dist/_redirects dosyalarına yazılır.
+[build]
+  command = "pnpm build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
