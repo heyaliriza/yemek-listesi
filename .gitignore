@@ -1,0 +1,19 @@
+node_modules
+dist
+dev-dist
+*.local
+.env
+.env.*
+!.env.example
+
+# Kişisel kullanıcı bilgileri (e-posta, ilk şifre)
+scripts/users.local.json
+
+# Test çıktıları
+test-results
+playwright-report
+playwright/.cache
+coverage
+
+.DS_Store
+*.log
