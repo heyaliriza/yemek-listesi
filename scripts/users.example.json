@@ -1,0 +1,21 @@
+{
+  "household_name": "Ev",
+  "users": [
+    {
+      "email": "planlayici@ornek.com",
+      "password": "en-az-10-karakterlik-guclu-bir-sifre",
+      "display_name": "Ayşe",
+      "role": "planner",
+      "color": "#BE185D",
+      "emoji": "👩‍🍳"
+    },
+    {
+      "email": "uye@ornek.com",
+      "password": "en-az-10-karakterlik-baska-bir-sifre",
+      "display_name": "Ali",
+      "role": "member",
+      "color": "#1D4ED8",
+      "emoji": "🧔"
+    }
+  ]
+}

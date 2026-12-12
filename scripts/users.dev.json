@@ -1,0 +1,21 @@
+{
+  "household_name": "Ev",
+  "users": [
+    {
+      "email": "ayse@sofra.test",
+      "password": "sofra-dev-ayse-2026",
+      "display_name": "Ayşe",
+      "role": "planner",
+      "color": "#BE185D",
+      "emoji": "👩‍🍳"
+    },
+    {
+      "email": "ali@sofra.test",
+      "password": "sofra-dev-ali-2026",
+      "display_name": "Ali",
+      "role": "member",
+      "color": "#1D4ED8",
+      "emoji": "🧔"
+    }
+  ]
+}
