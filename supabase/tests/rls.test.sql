@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(18);
+select plan(21);
 
 -- ---------------------------------------------------------------------------
 -- Kurulum (postgres rolüyle, RLS devre dışı)
@@ -61,13 +61,18 @@ begin
 end;
 $$;
 
--- anon rolünün okuyabildiği tablolar (beklenen: hiçbiri)
+-- anon rolünün okuyabildiği tablo ve görünümler (beklenen: hiçbiri).
+-- pg_catalog kullanılır: information_schema yetkisi olmayan rolden nesneleri gizler.
 create function tests.anon_readable_tables() returns text[] language plpgsql as $$
 declare
   t record;
   readable text[] := '{}';
 begin
-  for t in select tablename from pg_tables where schemaname = 'public' loop
+  for t in
+    select tablename from pg_tables where schemaname = 'public'
+    union all
+    select viewname from pg_views where schemaname = 'public'
+  loop
     begin
       execute format('select 1 from public.%I limit 1', t.tablename);
       readable := readable || t.tablename::text;
@@ -121,6 +126,8 @@ set local request.jwt.claims = '{"sub":"33333333-3333-3333-3333-333333333333","r
 
 select is(tests.visible_rows(), 0::bigint, 'Üçüncü kullanıcı hiçbir tablodan veri göremez');
 
+select is((select count(*)::int from public.dish_usage), 0, 'Üçüncü kullanıcı kullanım istatistiklerini göremez');
+
 select throws_ok(
   $$ insert into public.plan_entries (household_id, date, slot_id, free_text)
      values ('aaaaaaaa-0000-0000-0000-00000000000a', '2026-12-13', 'aaaaaaaa-1111-0000-0000-000000000001', 'Sızma') $$,
@@ -152,6 +159,12 @@ select is(
   'Başka hanenin üyesi A hanesinin planını göremez'
 );
 
+select is(
+  (select count(*)::int from public.dish_usage where household_id = 'aaaaaaaa-0000-0000-0000-00000000000a'),
+  0,
+  'Başka hanenin üyesi A hanesinin istatistiklerini göremez'
+);
+
 -- households + 1 üye + 1 öğün + 1 yemek
 select is(tests.visible_rows(), 4::bigint, 'B hanesinin üyesi yalnızca kendi hanesinin satırlarını görür');
 
@@ -171,6 +184,12 @@ set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","r
 
 -- 1 hane + 2 üye + 1 öğün + 1 yemek + 1 malzeme + 1 plan + 1 rozet
 select is(tests.visible_rows(), 8::bigint, 'Planlayıcı kendi hanesinin tüm satırlarını görür');
+
+select is(
+  (select times_made from public.dish_usage where dish_id = 'aaaaaaaa-2222-0000-0000-000000000001'),
+  1,
+  'Üye kendi hanesinin kullanım istatistiğini görür'
+);
 
 select lives_ok(
   $$ insert into public.plan_entries (household_id, date, slot_id, free_text, created_by)

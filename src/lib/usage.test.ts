@@ -2,67 +2,44 @@ import { describe, expect, it } from 'vitest'
 import { computeUsage, type UsageRow } from './usage'
 import { sortMenu, summarizeWeek } from './menu'
 
-const row = (dish_id: string, date: string, extra: Partial<UsageRow> = {}): UsageRow => ({
+const row = (dish_id: string, slot_id: string, extra: Partial<UsageRow> = {}): UsageRow => ({
   dish_id,
-  date,
-  slot_id: 'aksam',
-  status: 'planned',
-  created_at: `${date}T10:00:00Z`,
+  slot_id,
+  times_made: 1,
+  last_made: '2026-12-01',
+  times_planned: 1,
+  last_planned_at: '2026-12-01T10:00:00Z',
   ...extra,
 })
 
 describe('computeUsage', () => {
-  const today = '2026-12-12'
-
-  it('son yapılma ve kaç kez, gelecekteki ve atlanan girişler sayılmaz', () => {
-    const stats = computeUsage(
-      [
-        row('fasulye', '2026-12-01'),
-        row('fasulye', '2026-11-20'),
-        row('fasulye', '2026-12-20'), // gelecekte
-        row('fasulye', '2026-12-10', { status: 'skipped' }),
-        row('mercimek', '2026-12-12'), // bugün
-      ],
-      today,
-    )
-    expect(stats.byDish.get('fasulye')).toEqual({
-      lastMade: '2026-12-01',
-      timesMade: 2,
-      madeDates: ['2026-12-01', '2026-11-20'],
-    })
-    expect(stats.byDish.get('mercimek')?.lastMade).toBe('2026-12-12')
-  })
-
-  it('aynı gün iki kez girilen yemek bir kez sayılır', () => {
-    const stats = computeUsage([row('pilav', '2026-12-01'), row('pilav', '2026-12-01', { slot_id: 'ogle' })], today)
-    expect(stats.byDish.get('pilav')?.timesMade).toBe(1)
+  it('öğünler toplanır, son yapılma en yeni tarihtir', () => {
+    const stats = computeUsage([
+      row('fasulye', 'aksam', { times_made: 3, last_made: '2026-12-01' }),
+      row('fasulye', 'ogle', { times_made: 1, last_made: '2026-12-05' }),
+      row('pilav', 'aksam', { times_made: 0, last_made: null, times_planned: 1 }), // yalnızca gelecekte planlı
+    ])
+    expect(stats.byDish.get('fasulye')).toEqual({ lastMade: '2026-12-05', timesMade: 4 })
+    expect(stats.byDish.get('pilav')).toEqual({ lastMade: null, timesMade: 0 })
   })
 
   it('son kullanılanlar plana eklenme zamanına göre, tekrarsız', () => {
-    const stats = computeUsage(
-      [
-        row('a', '2026-12-01', { created_at: '2026-12-01T08:00:00Z' }),
-        row('b', '2026-12-15', { created_at: '2026-12-11T08:00:00Z' }),
-        row('a', '2026-12-02', { created_at: '2026-12-12T08:00:00Z' }),
-      ],
-      today,
-    )
+    const stats = computeUsage([
+      row('a', 'aksam', { last_planned_at: '2026-12-01T08:00:00Z' }),
+      row('b', 'aksam', { last_planned_at: '2026-12-11T08:00:00Z' }),
+      row('a', 'ogle', { last_planned_at: '2026-12-12T08:00:00Z' }),
+    ])
     expect(stats.recent).toEqual(['a', 'b'])
   })
 
   it('öğüne göre sık seçilenler en az iki kullanım ister', () => {
-    const stats = computeUsage(
-      [
-        row('menemen', '2026-12-01', { slot_id: 'kahvalti' }),
-        row('menemen', '2026-12-05', { slot_id: 'kahvalti' }),
-        row('menemen', '2026-12-08', { slot_id: 'kahvalti' }),
-        row('pisi', '2026-12-02', { slot_id: 'kahvalti' }),
-        row('pisi', '2026-12-09', { slot_id: 'kahvalti' }),
-        row('gozleme', '2026-12-03', { slot_id: 'kahvalti' }),
-      ],
-      today,
-    )
-    expect(stats.frequentBySlot.get('kahvalti')).toEqual(['menemen', 'pisi'])
+    const stats = computeUsage([
+      row('menemen', 'kahvalti', { times_planned: 3 }),
+      row('pisi', 'kahvalti', { times_planned: 2, last_planned_at: '2026-12-09T08:00:00Z' }),
+      row('sucuk', 'kahvalti', { times_planned: 2, last_planned_at: '2026-12-10T08:00:00Z' }),
+      row('gozleme', 'kahvalti', { times_planned: 1 }),
+    ])
+    expect(stats.frequentBySlot.get('kahvalti')).toEqual(['menemen', 'sucuk', 'pisi'])
   })
 })
 

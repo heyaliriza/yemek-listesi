@@ -172,7 +172,33 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "dish_usage": {
+                  Row: {
+                    "dish_id": string | null,"household_id": string,"last_made": string | null,"last_planned_at": string | null,"slot_id": string,"times_made": number | null,"times_planned": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "plan_entries_dish_id_household_id_fkey"
+      columns: ["dish_id","household_id"]
+isOneToOne: false
+      referencedRelation: "dishes"
+      referencedColumns: ["id","household_id"]
+    },{
+      foreignKeyName: "plan_entries_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "plan_entries_slot_id_household_id_fkey"
+      columns: ["slot_id","household_id"]
+isOneToOne: false
+      referencedRelation: "meal_slots"
+      referencedColumns: ["id","household_id"]
+    }
+                  ]
+                }
           }
           Functions: {
             [_ in never]: never

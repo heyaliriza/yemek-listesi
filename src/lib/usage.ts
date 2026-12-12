@@ -1,20 +1,21 @@
 import type { ISODate } from '@/lib/date'
-import type { EntryStatus } from '@/lib/enums'
 
-/** Plan geçmişinden yemek kullanım istatistikleri (son yapılma, kaç kez, sık seçilenler). */
+/**
+ * Yemek kullanım istatistikleri. Kaynak: `dish_usage` görünümü (yemek + öğün başına özet).
+ * "Yapıldı" = bugün ya da geçmişte, atlanmamış giriş (Pişti işaretlenmemiş olsa da).
+ */
 export interface UsageRow {
   dish_id: string
-  date: ISODate
   slot_id: string
-  status: EntryStatus
-  created_at: string
+  times_made: number
+  last_made: ISODate | null
+  times_planned: number
+  last_planned_at: string
 }
 
 export interface DishUsage {
   lastMade: ISODate | null
   timesMade: number
-  /** yeniden eskiye, yapılmış günler */
-  madeDates: ISODate[]
 }
 
 export interface UsageStats {
@@ -25,63 +26,45 @@ export interface UsageStats {
   frequentBySlot: Map<string, string[]>
 }
 
-export const EMPTY_USAGE: DishUsage = { lastMade: null, timesMade: 0, madeDates: [] }
-
-/** Bugün ya da geçmişteki, atlanmamış girişler "yapıldı" sayılır (Pişti işaretlenmemiş olsa da). */
-export function wasMade(row: Pick<UsageRow, 'date' | 'status'>, today: ISODate): boolean {
-  return row.date <= today && row.status !== 'skipped'
-}
+export const EMPTY_USAGE: DishUsage = { lastMade: null, timesMade: 0 }
 
 export function computeUsage(
   rows: readonly UsageRow[],
-  today: ISODate,
   { recentLimit = 8, frequentLimit = 8, frequentMin = 2 } = {},
 ): UsageStats {
   const byDish = new Map<string, DishUsage>()
-  const madeDateSets = new Map<string, Set<ISODate>>()
-  const slotCounts = new Map<string, Map<string, { count: number; last: ISODate }>>()
+  const lastPlanned = new Map<string, string>()
+  const perSlot = new Map<string, UsageRow[]>()
 
   for (const row of rows) {
-    if (wasMade(row, today)) {
-      let dates = madeDateSets.get(row.dish_id)
-      if (!dates) madeDateSets.set(row.dish_id, (dates = new Set()))
-      dates.add(row.date)
-    }
-    if (row.status !== 'skipped') {
-      let perSlot = slotCounts.get(row.slot_id)
-      if (!perSlot) slotCounts.set(row.slot_id, (perSlot = new Map()))
-      const current = perSlot.get(row.dish_id)
-      if (current) {
-        current.count += 1
-        if (row.date > current.last) current.last = row.date
-      } else {
-        perSlot.set(row.dish_id, { count: 1, last: row.date })
-      }
-    }
+    const current = byDish.get(row.dish_id) ?? { lastMade: null, timesMade: 0 }
+    current.timesMade += row.times_made
+    if (row.last_made && (!current.lastMade || row.last_made > current.lastMade)) current.lastMade = row.last_made
+    byDish.set(row.dish_id, current)
+
+    const planned = lastPlanned.get(row.dish_id)
+    if (!planned || row.last_planned_at > planned) lastPlanned.set(row.dish_id, row.last_planned_at)
+
+    const list = perSlot.get(row.slot_id) ?? []
+    list.push(row)
+    perSlot.set(row.slot_id, list)
   }
 
-  for (const [dishId, dates] of madeDateSets) {
-    const madeDates = [...dates].sort().reverse()
-    byDish.set(dishId, { lastMade: madeDates[0] ?? null, timesMade: madeDates.length, madeDates })
-  }
-
-  const recent: string[] = []
-  const seen = new Set<string>()
-  for (const row of [...rows].sort((a, b) => b.created_at.localeCompare(a.created_at))) {
-    if (seen.has(row.dish_id)) continue
-    seen.add(row.dish_id)
-    recent.push(row.dish_id)
-    if (recent.length >= recentLimit) break
-  }
+  const recent = [...lastPlanned.entries()]
+    .sort((a, b) => b[1].localeCompare(a[1]))
+    .slice(0, recentLimit)
+    .map(([dishId]) => dishId)
 
   const frequentBySlot = new Map<string, string[]>()
-  for (const [slotId, counts] of slotCounts) {
-    const top = [...counts.entries()]
-      .filter(([, c]) => c.count >= frequentMin)
-      .sort((a, b) => b[1].count - a[1].count || b[1].last.localeCompare(a[1].last))
-      .slice(0, frequentLimit)
-      .map(([dishId]) => dishId)
-    frequentBySlot.set(slotId, top)
+  for (const [slotId, list] of perSlot) {
+    frequentBySlot.set(
+      slotId,
+      list
+        .filter((r) => r.times_planned >= frequentMin)
+        .sort((a, b) => b.times_planned - a.times_planned || b.last_planned_at.localeCompare(a.last_planned_at))
+        .slice(0, frequentLimit)
+        .map((r) => r.dish_id),
+    )
   }
 
   return { byDish, recent, frequentBySlot }
