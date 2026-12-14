@@ -4,6 +4,8 @@ import { useToast } from '@/components/Toast'
 import { tr } from '@/i18n/tr'
 import { guessShopCategory } from '@/lib/shopCategory'
 import { parseShoppingInput } from '@/lib/shopping'
+import { recordAdded } from '@/lib/shoppingHistory'
+import { normalizeSearch } from '@/lib/search'
 import { supabase } from '@/lib/supabase'
 import { useHousehold } from './household'
 import type { DishIngredient, ShoppingItem } from './types'
@@ -18,6 +20,23 @@ export function useShoppingItems() {
     queryKey: shoppingKey(household.id),
     queryFn: async () => {
       const { data, error } = await supabase.from('shopping_items').select('*').eq('household_id', household.id)
+      if (error) throw error
+      return data
+    },
+  })
+}
+
+/** Kütüphanedeki tüm malzeme adları (yazarken öneri için) */
+export function useIngredientNames() {
+  const { household } = useHousehold()
+  return useQuery({
+    queryKey: ['dishes', 'ingredient-names', household.id],
+    staleTime: 10 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('dish_ingredients')
+        .select('name, shop_category')
+        .eq('household_id', household.id)
       if (error) throw error
       return data
     },
@@ -120,23 +139,34 @@ export function useShoppingActions() {
         })
       },
 
-      /** Yazılanı ekler; "2 kg domates" miktarıyla ayrılır, reyon tahmin edilir. */
-      add(raw: string) {
+      /**
+       * Yazılanı ekler; "2 kg domates" miktarıyla ayrılır, reyon tahmin edilir.
+       * Listede zaten varsa ikinci kez eklemez ("Yine de ekle" sorulur);
+       * alınmışlar arasındaysa tekrar alınacaklara taşır.
+       */
+      add(raw: string, category?: ShopCategory) {
         const { name, note } = parseShoppingInput(raw)
         if (!name) return
-        const now = new Date().toISOString()
-        const item: ShoppingItem = {
-          id: crypto.randomUUID(),
-          household_id: household.id,
-          name,
-          note,
-          shop_category: guessShopCategory(name),
-          checked_at: null,
-          checked_by: null,
-          created_by: me.user_id,
-          updated_by: me.user_id,
-          created_at: now,
-          updated_at: now,
+        const shop_category = category ?? guessShopCategory(name)
+        const item = build({ name, note, shop_category }, new Date().toISOString())
+        recordAdded(name, shop_category)
+
+        const key = normalizeSearch(name)
+        const same = current().filter((i) => normalizeSearch(i.name) === key)
+        const pending = same.find((i) => !i.checked_at)
+        if (pending) {
+          toast.show(tr.shopping.alreadyListed(pending.name), {
+            action: { label: tr.shopping.addAnyway, onClick: () => mutation.mutate({ upsert: [item] }) },
+          })
+          return
+        }
+        const bought = same[0]
+        if (bought) {
+          mutation.mutate({
+            upsert: [{ ...bought, checked_at: null, checked_by: null, note: note ?? bought.note, updated_by: me.user_id }],
+          })
+          toast.show(tr.shopping.backOnList(bought.name))
+          return
         }
         mutation.mutate({ upsert: [item] })
       },

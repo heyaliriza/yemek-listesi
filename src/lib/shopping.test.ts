@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { groupShoppingItems, parseShoppingInput } from './shopping'
+import { effectiveShopOrder, groupShoppingItems, matchNames, parseShoppingInput, splitTyped } from './shopping'
 
 const item = (id: string, name: string, shop_category: string, created_at: string, checked_at: string | null = null) =>
   ({ id, name, shop_category, created_at, checked_at }) as Parameters<typeof groupShoppingItems>[0][number]
@@ -35,5 +35,38 @@ describe('parseShoppingInput', () => {
     expect(parseShoppingInput('  ıspanak ')).toEqual({ name: 'Ispanak', note: null })
     expect(parseShoppingInput('istavrit')).toEqual({ name: 'İstavrit', note: null })
     expect(parseShoppingInput('ekmek  2 tane')).toEqual({ name: 'Ekmek 2 tane', note: null })
+  })
+})
+
+describe('reyon sırası', () => {
+  it('seçilen reyonlar önce, kalanlar varsayılan sırayla', () => {
+    expect(effectiveShopOrder(['firin', 'manav']).slice(0, 3)).toEqual(['firin', 'manav', 'kasap_tavuk_balik'])
+    expect(effectiveShopOrder(null)[0]).toBe('manav')
+  })
+
+  it('liste hanenin sırasıyla gruplanır', () => {
+    const items = [
+      { id: '1', name: 'Domates', shop_category: 'manav' as const, checked_at: null, created_at: '1' },
+      { id: '2', name: 'Ekmek', shop_category: 'firin' as const, checked_at: null, created_at: '2' },
+    ]
+    expect(groupShoppingItems(items, ['firin']).pending.map((g) => g.category)).toEqual(['firin', 'manav'])
+  })
+})
+
+describe('yazarken öneri', () => {
+  it('miktarı ayırır', () => {
+    expect(splitTyped('2 kg dom')).toEqual({ quantity: '2 kg ', query: 'dom' })
+    expect(splitTyped('süt')).toEqual({ quantity: '', query: 'süt' })
+  })
+
+  it('sık yazılanlar ve baştan eşleşenler önce gelir', () => {
+    const candidates = [
+      { name: 'Domates salçası', shop_category: 'kuru_gida_bakliyat', count: 0 },
+      { name: 'Kuru domates', shop_category: 'manav', count: 0 },
+      { name: 'Domates', shop_category: 'manav', count: 3 },
+      { name: 'domates', shop_category: 'manav', count: 0 },
+    ]
+    expect(matchNames('dom', candidates).map((c) => c.name)).toEqual(['Domates', 'Domates salçası', 'Kuru domates'])
+    expect(matchNames('domates', candidates).map((c) => c.name)).toEqual(['Domates salçası', 'Kuru domates'])
   })
 })

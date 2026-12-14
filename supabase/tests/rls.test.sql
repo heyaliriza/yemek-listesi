@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(25);
+select plan(31);
 
 -- ---------------------------------------------------------------------------
 -- Kurulum (postgres rolüyle, RLS devre dışı)
@@ -44,6 +44,9 @@ insert into public.slot_flags (household_id, date, slot_id, kind, guests_count) 
 
 insert into public.shopping_items (id, household_id, name, shop_category) values
   ('aaaaaaaa-3333-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-00000000000a', 'Süt', 'sut_sarkuteri');
+
+insert into public.freezer_items (household_id, name, portions, dish_id) values
+  ('aaaaaaaa-0000-0000-0000-00000000000a', 'Kuru fasulye', 2, 'aaaaaaaa-2222-0000-0000-000000000001');
 
 -- Yardımcılar (işlem sonunda geri alınır)
 create schema tests;
@@ -153,6 +156,14 @@ select throws_ok(
   'Üçüncü kullanıcı başka hanenin alışveriş listesine yazamaz'
 );
 
+select throws_ok(
+  $$ insert into public.freezer_items (household_id, name)
+     values ('aaaaaaaa-0000-0000-0000-00000000000a', 'Sızma') $$,
+  '42501',
+  null,
+  'Üçüncü kullanıcı başka hanenin dondurucu listesine yazamaz'
+);
+
 select results_eq(
   $$ with d as (delete from public.dishes returning 1) select count(*)::int from d $$,
   $$ values (0) $$,
@@ -182,6 +193,29 @@ select is(
   'Başka hanenin üyesi A hanesinin alışveriş listesini göremez'
 );
 
+select is(
+  (select count(*)::int from public.freezer_items where household_id = 'aaaaaaaa-0000-0000-0000-00000000000a'),
+  0,
+  'Başka hanenin üyesi A hanesinin dondurucusunu göremez'
+);
+
+select results_eq(
+  $$ with u as (
+       update public.households set shop_order = '{manav}'
+       where id = 'aaaaaaaa-0000-0000-0000-00000000000a' returning 1
+     ) select count(*)::int from u $$,
+  $$ values (0) $$,
+  'Başka hanenin üyesi A hanesinin reyon sırasını değiştiremez'
+);
+
+select throws_ok(
+  $$ insert into public.freezer_items (household_id, name, dish_id)
+     values ('bbbbbbbb-0000-0000-0000-00000000000b', 'Fasulye', 'aaaaaaaa-2222-0000-0000-000000000001') $$,
+  '23503',
+  null,
+  'Dondurucudaki ürün başka hanenin yemeğine bağlanamaz'
+);
+
 -- households + 1 üye + 1 öğün + 1 yemek
 select is(tests.visible_rows(), 4::bigint, 'B hanesinin üyesi yalnızca kendi hanesinin satırlarını görür');
 
@@ -199,8 +233,8 @@ select throws_ok(
 -- ---------------------------------------------------------------------------
 set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
 
--- 1 hane + 2 üye + 1 öğün + 1 yemek + 1 malzeme + 1 plan + 1 rozet + 1 alışveriş
-select is(tests.visible_rows(), 9::bigint, 'Planlayıcı kendi hanesinin tüm satırlarını görür');
+-- 1 hane + 2 üye + 1 öğün + 1 yemek + 1 malzeme + 1 plan + 1 rozet + 1 alışveriş + 1 dondurucu
+select is(tests.visible_rows(), 10::bigint, 'Planlayıcı kendi hanesinin tüm satırlarını görür');
 
 select is(
   (select times_made from public.dish_usage where dish_id = 'aaaaaaaa-2222-0000-0000-000000000001'),
@@ -264,6 +298,20 @@ select is(
   (select checked_by from public.shopping_items where id = 'aaaaaaaa-3333-0000-0000-000000000001'),
   '22222222-2222-2222-2222-222222222222'::uuid,
   '"Kim aldı" istemciden taklit edilemez, oturumdaki kullanıcı yazılır'
+);
+
+select lives_ok(
+  $$ update public.households set shop_order = '{firin,manav}'
+     where id = 'aaaaaaaa-0000-0000-0000-00000000000a' $$,
+  'Üye hanenin reyon sırasını değiştirebilir'
+);
+
+select throws_ok(
+  $$ update public.households set name = 'Değişti'
+     where id = 'aaaaaaaa-0000-0000-0000-00000000000a' $$,
+  '42501',
+  null,
+  'Üye hanenin adını ve diğer ayarlarını değiştiremez'
 );
 
 select * from finish();

@@ -1,25 +1,29 @@
-import { CalendarRange, Check, Plus, ShoppingCart, X } from 'lucide-react'
+import { ArrowUpDown, CalendarRange, Check, Plus, ShoppingCart, X } from 'lucide-react'
 import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { PageHeader } from '@/components/PageHeader'
 import { ErrorState, Skeleton } from '@/components/States'
 import { ui } from '@/components/ui'
 import { useHousehold } from '@/data/household'
-import { useShoppingActions, useShoppingItems } from '@/data/shopping'
+import { useIngredientNames, useShoppingActions, useShoppingItems } from '@/data/shopping'
 import type { ShoppingItem } from '@/data/types'
 import { useOnline } from '@/hooks/useOnline'
 import { tr } from '@/i18n/tr'
 import { cn } from '@/lib/cn'
 import { relativeTime } from '@/lib/date'
-import { SHOP_CATEGORY_EMOJI, shopCategoryLabel } from '@/lib/enums'
-import { groupShoppingItems } from '@/lib/shopping'
+import { SHOP_CATEGORY_EMOJI, shopCategoryLabel, type ShopCategory } from '@/lib/enums'
+import { groupShoppingItems, matchNames, splitTyped } from '@/lib/shopping'
+import { historyCandidates } from '@/lib/shoppingHistory'
+import { ShopOrderSheet } from './ShopOrderSheet'
 import { PlanShoppingSheet } from './PlanShoppingSheet'
 
 export function ShoppingPage() {
   const { data, isPending, isError, refetch } = useShoppingItems()
   const actions = useShoppingActions()
   const online = useOnline()
-  const groups = useMemo(() => groupShoppingItems(data ?? []), [data])
+  const { household } = useHousehold()
+  const groups = useMemo(() => groupShoppingItems(data ?? [], household.shop_order), [data, household.shop_order])
   const [fromPlan, setFromPlan] = useState(false)
+  const [ordering, setOrdering] = useState(false)
 
   return (
     <div className="mx-auto max-w-xl">
@@ -27,6 +31,17 @@ export function ShoppingPage() {
         title={tr.shopping.title}
         eyebrow={data ? tr.shopping.pending(groups.pendingCount) : undefined}
         actions={
+          <>
+          <button
+            type="button"
+            className={ui.iconBtn}
+            aria-label={tr.shopping.order}
+            title={tr.shopping.order}
+            disabled={!online}
+            onClick={() => setOrdering(true)}
+          >
+            <ArrowUpDown className="size-5" aria-hidden />
+          </button>
           <button
             type="button"
             className={cn(ui.btnSecondary, 'min-h-10 px-3 text-sm')}
@@ -36,8 +51,10 @@ export function ShoppingPage() {
             <CalendarRange className="size-4" aria-hidden />
             {tr.shopping.fromPlan}
           </button>
+          </>
         }
       />
+      {ordering && <ShopOrderSheet open={ordering} onClose={() => setOrdering(false)} />}
       {fromPlan && <PlanShoppingSheet open={fromPlan} onClose={() => setFromPlan(false)} />}
 
       <div className="sticky top-0 z-10 bg-bg/95 px-4 pt-1 pb-3 backdrop-blur">
@@ -96,9 +113,19 @@ export function ShoppingPage() {
   )
 }
 
-function AddItemForm({ onAdd }: { onAdd: (raw: string) => void }) {
+function AddItemForm({ onAdd }: { onAdd: (raw: string, category?: ShopCategory) => void }) {
   const [text, setText] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
+  const { data: ingredientNames } = useIngredientNames()
+  const { quantity, query } = splitTyped(text)
+  const suggestions = useMemo(
+    () =>
+      matchNames(query, [
+        ...historyCandidates(),
+        ...(ingredientNames ?? []).map((i) => ({ name: i.name, shop_category: i.shop_category, count: 0 })),
+      ]),
+    [query, ingredientNames],
+  )
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -110,6 +137,7 @@ function AddItemForm({ onAdd }: { onAdd: (raw: string) => void }) {
   }
 
   return (
+    <>
     <form onSubmit={submit} className="flex gap-2">
       <input
         ref={inputRef}
@@ -132,6 +160,29 @@ function AddItemForm({ onAdd }: { onAdd: (raw: string) => void }) {
         <Plus className="size-6 shrink-0" aria-hidden strokeWidth={2.5} />
       </button>
     </form>
+    {suggestions.length > 0 && (
+      <ul className="no-scrollbar mt-2 flex gap-2 overflow-x-auto" aria-label={tr.shopping.suggestionsLabel}>
+        {suggestions.map((s) => (
+          <li key={s.name}>
+            <button
+              type="button"
+              className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-line bg-surface px-3 text-sm font-medium active:bg-surface-2"
+              // Klavye kapanmasın
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={() => {
+                onAdd(`${quantity}${s.name}`, s.shop_category)
+                setText('')
+                inputRef.current?.focus()
+              }}
+            >
+              {quantity}
+              {s.name}
+            </button>
+          </li>
+        ))}
+      </ul>
+    )}
+    </>
   )
 }
 

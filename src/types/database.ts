@@ -45,6 +45,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"freezer_items": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"dish_id": string | null,"frozen_on": string,"household_id": string,"id": string,"name": string,"note": string | null,"portions": number | null,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"dish_id"?: string | null,"frozen_on"?: string,"household_id": string,"id"?: string,"name": string,"note"?: string | null,"portions"?: number | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"dish_id"?: string | null,"frozen_on"?: string,"household_id"?: string,"id"?: string,"name"?: string,"note"?: string | null,"portions"?: number | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "freezer_items_dish_id_household_id_fkey"
+      columns: ["dish_id","household_id"]
+isOneToOne: false
+      referencedRelation: "dishes"
+      referencedColumns: ["id","household_id"]
+    },{
+      foreignKeyName: "freezer_items_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"household_members": {
                   Row: {
                     "color": string,"created_at": string,"display_name": string,"emoji": string | null,"household_id": string,"role": Database["public"]['Enums']["member_role"],"user_id": string
@@ -67,14 +93,14 @@ isOneToOne: false
                   ]
                 },"households": {
                   Row: {
-                    "created_at": string,"id": string,"name": string,"seeded_at": string | null,"timezone": string,"week_starts_on": number
+                    "created_at": string,"id": string,"name": string,"seeded_at": string | null,"shop_order": (Database["public"]['Enums']["shop_category"])[] | null,"timezone": string,"week_starts_on": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"name": string,"seeded_at"?: string | null,"timezone"?: string,"week_starts_on"?: number
+                    "created_at"?: string,"id"?: string,"name": string,"seeded_at"?: string | null,"shop_order"?: (Database["public"]['Enums']["shop_category"])[] | null,"timezone"?: string,"week_starts_on"?: number
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"name"?: string,"seeded_at"?: string | null,"timezone"?: string,"week_starts_on"?: number
+                    "created_at"?: string,"id"?: string,"name"?: string,"seeded_at"?: string | null,"shop_order"?: (Database["public"]['Enums']["shop_category"])[] | null,"timezone"?: string,"week_starts_on"?: number
                   }
                   Relationships: [
                     
