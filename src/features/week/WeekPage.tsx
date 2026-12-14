@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { ChevronLeft, ChevronRight, Eraser, ListPlus } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CopyPlus, Eraser, ListPlus } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type TouchEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import { ErrorState, SlotCardsSkeleton } from '@/components/States'
@@ -10,6 +10,7 @@ import { fetchPlan, planKey, usePlanRange } from '@/data/plan'
 import { usePlanSheets } from '@/features/plan/PlanSheets'
 import { SlotCard } from '@/features/plan/SlotCard'
 import { PlanShoppingSheet } from '@/features/shopping/PlanShoppingSheet'
+import { CopyWeekSheet } from './CopyWeekSheet'
 import { useOnline } from '@/hooks/useOnline'
 import { useToday } from '@/hooks/useToday'
 import { tr } from '@/i18n/tr'
@@ -45,6 +46,7 @@ export function WeekPage() {
   const dishMap = useDishMap()
   const { data, isPending, isError, refetch } = usePlanRange(weekStart, weekEnd)
   const [shoppingOpen, setShoppingOpen] = useState(false)
+  const [copyOpen, setCopyOpen] = useState(false)
 
   const goToWeek = (offset: number) => setParams({ gun: addDaysISO(weekStart, offset * 7) }, { replace: true })
   const goToThisWeek = () => setParams({}, { replace: true })
@@ -136,6 +138,16 @@ export function WeekPage() {
           <button
             type="button"
             className={cn(ui.iconBtn, 'size-9 text-muted')}
+            aria-label={tr.week.copyFrom}
+            title={tr.week.copyFrom}
+            disabled={!online || !data}
+            onClick={() => setCopyOpen(true)}
+          >
+            <CopyPlus className="size-5" aria-hidden />
+          </button>
+          <button
+            type="button"
+            className={cn(ui.iconBtn, 'size-9 text-muted')}
             aria-label={tr.week.toShopping}
             title={tr.week.toShopping}
             disabled={!online || !data?.entries.length || weekEnd < today}
@@ -156,6 +168,9 @@ export function WeekPage() {
         </div>
       </header>
 
+      {copyOpen && data && (
+        <CopyWeekSheet open={copyOpen} onClose={() => setCopyOpen(false)} weekStart={weekStart} target={data} />
+      )}
       {shoppingOpen && (
         <PlanShoppingSheet open={shoppingOpen} onClose={() => setShoppingOpen(false)} weekStart={weekStart} />
       )}

@@ -280,6 +280,16 @@ export function usePlanActions() {
         return rows
       },
 
+      /** Toplu ekleme (haftayı kopyala); "Geri al" eklenenlerin hepsini siler. */
+      addEntriesWithUndo(inputs: NewEntryInput[], message: string) {
+        if (!inputs.length) return
+        const rows = buildRows(inputs)
+        const done = insert.mutateAsync(rows).catch(() => undefined)
+        toast.show(message, {
+          action: { label: tr.common.undo, onClick: () => void done.then(() => remove.mutate(rows)) },
+        })
+      },
+
       updateEntry(entry: PlanEntry, patch: EntryPatch) {
         update.mutate(withPatch(entry, patch))
       },
