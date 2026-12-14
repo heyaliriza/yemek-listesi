@@ -18,6 +18,10 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import('@/features/week/WeekPage')).WeekPage }),
       },
       {
+        path: 'alisveris',
+        lazy: async () => ({ Component: (await import('@/features/shopping/ShoppingPage')).ShoppingPage }),
+      },
+      {
         path: 'kutuphane',
         lazy: async () => ({ Component: (await import('@/features/library/LibraryPage')).LibraryPage }),
       },

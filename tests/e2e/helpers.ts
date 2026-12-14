@@ -54,3 +54,20 @@ export async function openAs(browser: Browser, user: DevUser, phone: keyof typeo
 export function slot(page: Page, label: string) {
   return page.getByRole('region', { name: label, exact: true })
 }
+
+/** Yeni başlatılmış lokal Supabase'te realtime ilk bağlantıda yavaş açılır; testten önce ısıtılır. */
+export async function warmRealtime() {
+  const channel = admin.channel(`warmup-${Date.now()}`)
+  await new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('Realtime 30 sn içinde hazır olmadı')), 30_000)
+    channel
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'plan_entries' }, () => {})
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          clearTimeout(timer)
+          resolve()
+        }
+      })
+  })
+  await admin.removeChannel(channel)
+}

@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test'
-import { clearToday, member, openAs, planner, slot } from './helpers.ts'
+import { clearToday, member, openAs, planner, slot, warmRealtime } from './helpers.ts'
 
+test.beforeAll(async () => {
+  test.setTimeout(45_000)
+  await warmRealtime()
+})
 test.beforeEach(clearToday)
 test.afterAll(clearToday)
 

@@ -1,16 +1,21 @@
-import { BookOpen, CalendarDays, Ellipsis, Sun } from 'lucide-react'
+import { BookOpen, CalendarDays, Ellipsis, ShoppingCart, Sun } from 'lucide-react'
 import { NavLink } from 'react-router'
+import { useShoppingItems } from '@/data/shopping'
 import { tr } from '@/i18n/tr'
 import { cn } from '@/lib/cn'
 
 const TABS = [
   { to: '/bugun', label: tr.nav.today, Icon: Sun },
   { to: '/hafta', label: tr.nav.week, Icon: CalendarDays },
+  { to: '/alisveris', label: tr.nav.shopping, Icon: ShoppingCart },
   { to: '/kutuphane', label: tr.nav.library, Icon: BookOpen },
   { to: '/daha', label: tr.nav.more, Icon: Ellipsis },
 ] as const
 
 export function TabBar() {
+  const { data: shopping } = useShoppingItems()
+  const pending = shopping?.filter((i) => !i.checked_at).length ?? 0
+
   return (
     <nav
       aria-label="Ana menü"
@@ -28,7 +33,17 @@ export function TabBar() {
                 )
               }
             >
-              <Icon className="size-6" aria-hidden strokeWidth={1.8} />
+              <span className="relative">
+                <Icon className="size-6" aria-hidden strokeWidth={1.8} />
+                {to === '/alisveris' && pending > 0 && (
+                  <span
+                    className="absolute -top-1.5 -right-2.5 min-w-[1.125rem] rounded-full bg-accent px-1 text-center text-[10px] leading-[1.125rem] font-bold text-on-accent"
+                    aria-label={tr.shopping.pending(pending)}
+                  >
+                    {pending > 99 ? '99+' : pending}
+                  </span>
+                )}
+              </span>
               {label}
             </NavLink>
           </li>

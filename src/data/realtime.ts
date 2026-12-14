@@ -55,6 +55,12 @@ export function useRealtimeSync(householdId: string, myUserId: string) {
       }, 200)
     }
 
+    let shoppingTimer: number | undefined
+    const refreshShopping = () => {
+      window.clearTimeout(shoppingTimer)
+      shoppingTimer = window.setTimeout(() => void qc.invalidateQueries({ queryKey: ['shopping'] }), 150)
+    }
+
     const onEntryChange = (payload: RealtimePostgresChangesPayload<PlanEntry>) => {
       if (payload.eventType !== 'DELETE' && payload.new.updated_by && payload.new.updated_by !== myUserId) {
         markRemoteChange(payload.new.id)
@@ -72,9 +78,15 @@ export function useRealtimeSync(householdId: string, myUserId: string) {
         // Silme olayları süzgeçle filtrelenemiyor; RLS zaten yalnızca kendi hanemizi okutuyor.
         .on<PlanEntry>('postgres_changes', { event: 'DELETE', schema: 'public', table: 'plan_entries' }, onEntryChange)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'slot_flags', filter }, refresh)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'shopping_items', filter }, refreshShopping)
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'shopping_items', filter }, refreshShopping)
+        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'shopping_items' }, refreshShopping)
         .subscribe((status) => {
           // Bağlantı (yeniden) kurulunca arada kaçan değişiklikleri al.
-          if (status === 'SUBSCRIBED') refresh()
+          if (status === 'SUBSCRIBED') {
+            refresh()
+            refreshShopping()
+          }
         })
     }
 
@@ -103,6 +115,7 @@ export function useRealtimeSync(householdId: string, myUserId: string) {
 
     return () => {
       window.clearTimeout(refreshTimer)
+      window.clearTimeout(shoppingTimer)
       document.removeEventListener('visibilitychange', onVisibility)
       window.removeEventListener('online', onOnline)
       if (channel) void supabase.removeChannel(channel)

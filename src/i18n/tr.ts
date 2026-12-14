@@ -39,6 +39,7 @@ export const tr = {
   nav: {
     today: 'Bugün',
     week: 'Hafta',
+    shopping: 'Alışveriş',
     library: 'Kütüphane',
     more: 'Daha fazla',
   },
@@ -263,6 +264,25 @@ export const tr = {
     day: 'Gün',
     slot: 'Öğün',
     added: 'Plana eklendi',
+  },
+
+  shopping: {
+    title: 'Alışveriş',
+    pending: (n: number) => (n === 0 ? 'Alınacak bir şey yok' : `${n} ürün alınacak`),
+    inputLabel: 'Ne alınacak?',
+    inputPlaceholder: 'Ne alınacak? (ör. 2 kg domates)',
+    add: 'Listeye ekle',
+    emptyTitle: 'Liste boş',
+    emptyHint: 'Alınacakları yukarıya yaz; markette aldıklarına dokunup işaretle.',
+    done: (n: number) => `Alındı (${n})`,
+    clearDone: 'Temizle',
+    boughtBy: (name: string, when: string) => `${name} aldı · ${when}`,
+    remove: (name: string) => `${name} listeden çıkar`,
+    removed: (name: string) => `${name} çıkarıldı`,
+    cleared: (n: number) => `${n} ürün listeden kaldırıldı`,
+    markBought: (name: string) => `${name} alındı olarak işaretle`,
+    markPending: (name: string) => `${name} alınmadı olarak işaretle`,
+    offlineNote: 'Çevrimdışısın: işaretlemeler bağlantı gelince kaydedilir.',
   },
 
   more: {

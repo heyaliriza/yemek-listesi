@@ -14,3 +14,4 @@ export type SlotFlag = Tables['slot_flags']['Row']
 export interface DishWithIngredients extends Dish {
   dish_ingredients: DishIngredient[]
 }
+export type ShoppingItem = Tables['shopping_items']['Row']

@@ -31,7 +31,7 @@ const PERSISTED_PLAN_RANGES = 3
 export function shouldPersistQuery(query: Query): boolean {
   if (query.state.status !== 'success') return false
   const [root] = query.queryKey
-  if (root === 'household' || root === 'dishes' || root === 'usage') return true
+  if (root === 'household' || root === 'dishes' || root === 'usage' || root === 'shopping') return true
   if (root !== 'plan') return false
   const recentPlans = queryClient
     .getQueryCache()
