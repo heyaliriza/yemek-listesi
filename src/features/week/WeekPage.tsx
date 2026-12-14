@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { ChevronLeft, ChevronRight, Eraser } from 'lucide-react'
-import { useEffect, useLayoutEffect, useMemo, useRef, type TouchEvent } from 'react'
+import { ChevronLeft, ChevronRight, Eraser, ListPlus } from 'lucide-react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type TouchEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import { ErrorState, SlotCardsSkeleton } from '@/components/States'
 import { ui } from '@/components/ui'
@@ -9,6 +9,7 @@ import { useHousehold } from '@/data/household'
 import { fetchPlan, planKey, usePlanRange } from '@/data/plan'
 import { usePlanSheets } from '@/features/plan/PlanSheets'
 import { SlotCard } from '@/features/plan/SlotCard'
+import { PlanShoppingSheet } from '@/features/shopping/PlanShoppingSheet'
 import { useOnline } from '@/hooks/useOnline'
 import { useToday } from '@/hooks/useToday'
 import { tr } from '@/i18n/tr'
@@ -43,6 +44,7 @@ export function WeekPage() {
   const online = useOnline()
   const dishMap = useDishMap()
   const { data, isPending, isError, refetch } = usePlanRange(weekStart, weekEnd)
+  const [shoppingOpen, setShoppingOpen] = useState(false)
 
   const goToWeek = (offset: number) => setParams({ gun: addDaysISO(weekStart, offset * 7) }, { replace: true })
   const goToThisWeek = () => setParams({}, { replace: true })
@@ -134,6 +136,16 @@ export function WeekPage() {
           <button
             type="button"
             className={cn(ui.iconBtn, 'size-9 text-muted')}
+            aria-label={tr.week.toShopping}
+            title={tr.week.toShopping}
+            disabled={!online || !data?.entries.length || weekEnd < today}
+            onClick={() => setShoppingOpen(true)}
+          >
+            <ListPlus className="size-5" aria-hidden />
+          </button>
+          <button
+            type="button"
+            className={cn(ui.iconBtn, 'size-9 text-muted')}
             aria-label={tr.week.clear}
             title={tr.week.clear}
             disabled={!online || !data?.entries.length}
@@ -143,6 +155,10 @@ export function WeekPage() {
           </button>
         </div>
       </header>
+
+      {shoppingOpen && (
+        <PlanShoppingSheet open={shoppingOpen} onClose={() => setShoppingOpen(false)} weekStart={weekStart} />
+      )}
 
       <div className="px-3 pt-3 pb-6">
         {isPending && <SlotCardsSkeleton count={4} />}

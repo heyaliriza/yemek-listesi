@@ -1,4 +1,4 @@
-import { Check, Plus, ShoppingCart, X } from 'lucide-react'
+import { CalendarRange, Check, Plus, ShoppingCart, X } from 'lucide-react'
 import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { PageHeader } from '@/components/PageHeader'
 import { ErrorState, Skeleton } from '@/components/States'
@@ -12,16 +12,33 @@ import { cn } from '@/lib/cn'
 import { relativeTime } from '@/lib/date'
 import { SHOP_CATEGORY_EMOJI, shopCategoryLabel } from '@/lib/enums'
 import { groupShoppingItems } from '@/lib/shopping'
+import { PlanShoppingSheet } from './PlanShoppingSheet'
 
 export function ShoppingPage() {
   const { data, isPending, isError, refetch } = useShoppingItems()
   const actions = useShoppingActions()
   const online = useOnline()
   const groups = useMemo(() => groupShoppingItems(data ?? []), [data])
+  const [fromPlan, setFromPlan] = useState(false)
 
   return (
     <div className="mx-auto max-w-xl">
-      <PageHeader title={tr.shopping.title} eyebrow={data ? tr.shopping.pending(groups.pendingCount) : undefined} />
+      <PageHeader
+        title={tr.shopping.title}
+        eyebrow={data ? tr.shopping.pending(groups.pendingCount) : undefined}
+        actions={
+          <button
+            type="button"
+            className={cn(ui.btnSecondary, 'min-h-10 px-3 text-sm')}
+            disabled={!online}
+            onClick={() => setFromPlan(true)}
+          >
+            <CalendarRange className="size-4" aria-hidden />
+            {tr.shopping.fromPlan}
+          </button>
+        }
+      />
+      {fromPlan && <PlanShoppingSheet open={fromPlan} onClose={() => setFromPlan(false)} />}
 
       <div className="sticky top-0 z-10 bg-bg/95 px-4 pt-1 pb-3 backdrop-blur">
         <AddItemForm onAdd={actions.add} />

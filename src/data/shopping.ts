@@ -6,7 +6,8 @@ import { guessShopCategory } from '@/lib/shopCategory'
 import { parseShoppingInput } from '@/lib/shopping'
 import { supabase } from '@/lib/supabase'
 import { useHousehold } from './household'
-import type { ShoppingItem } from './types'
+import type { DishIngredient, ShoppingItem } from './types'
+import type { ShopCategory } from '@/lib/enums'
 
 export const shoppingKey = (householdId: string) => ['shopping', householdId] as const
 
@@ -21,6 +22,26 @@ export function useShoppingItems() {
       return data
     },
   })
+}
+
+/** Plandaki yemeklerin malzemeleri tek sorguda (plandan liste oluştururken). */
+export function useIngredientsFor(dishIds: readonly string[]) {
+  const ids = [...new Set(dishIds)].sort()
+  return useQuery({
+    queryKey: ['dishes', 'ingredients', ids],
+    enabled: ids.length > 0,
+    queryFn: async (): Promise<DishIngredient[]> => {
+      const { data, error } = await supabase.from('dish_ingredients').select('*').in('dish_id', ids).order('sort_order')
+      if (error) throw error
+      return data
+    },
+  })
+}
+
+export interface NewShoppingItem {
+  name: string
+  note: string | null
+  shop_category: ShopCategory
 }
 
 function payload(item: ShoppingItem) {
@@ -73,7 +94,32 @@ export function useShoppingActions() {
   return useMemo(() => {
     const current = () => qc.getQueryData<ShoppingItem[]>(key) ?? []
 
+    const build = (input: NewShoppingItem, at: string): ShoppingItem => ({
+      id: crypto.randomUUID(),
+      household_id: household.id,
+      name: input.name,
+      note: input.note,
+      shop_category: input.shop_category,
+      checked_at: null,
+      checked_by: null,
+      created_by: me.user_id,
+      updated_by: me.user_id,
+      created_at: at,
+      updated_at: at,
+    })
+
     return {
+      /** Plandan gelen malzemeleri tek seferde ekler (Geri al ile hepsi gider). */
+      addMany(inputs: readonly NewShoppingItem[]) {
+        if (!inputs.length) return
+        const at = new Date().toISOString()
+        const items = inputs.map((input) => build(input, at))
+        mutation.mutate({ upsert: items })
+        toast.show(tr.shopping.addedMany(items.length), {
+          action: { label: tr.common.undo, onClick: () => mutation.mutate({ remove: items.map((i) => i.id) }) },
+        })
+      },
+
       /** Yazılanı ekler; "2 kg domates" miktarıyla ayrılır, reyon tahmin edilir. */
       add(raw: string) {
         const { name, note } = parseShoppingInput(raw)
