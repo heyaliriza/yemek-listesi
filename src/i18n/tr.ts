@@ -139,7 +139,7 @@ export const tr = {
     deleted: 'Yemek silindi',
     moved: 'Yemek taşındı',
     copied: 'Yemek kopyalandı',
-    leftoverAdded: 'Yarının öğle öğününe eklendi',
+    leftoverAdded: (slot: string) => `Yarının ${slot.toLocaleLowerCase('tr-TR')} öğününe eklendi`,
     detailsSaved: 'Kaydedildi',
   },
 

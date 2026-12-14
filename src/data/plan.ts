@@ -270,7 +270,8 @@ export function usePlanActions() {
       updated_at: now(),
     })
 
-    const lunchSlot = () => slots.find((s) => s.key === 'ogle' && s.is_active) ?? slots.find((s) => s.key === 'ogle')
+    // Öğle kapalıysa kalan yemek aynı öğüne (ör. ertesi akşam) yazılır; kapalı öğüne yazılırsa görünmez olur.
+    const lunchSlot = () => slots.find((s) => s.key === 'ogle' && s.is_active)
 
     return {
       addEntries(inputs: NewEntryInput[]) {
@@ -314,7 +315,7 @@ export function usePlanActions() {
 
       /** "Dünden kalan": ertesi günün öğle öğününe bağlantılı giriş */
       addLeftover(entry: PlanEntry) {
-        const slot = lunchSlot() ?? slots.find((s) => s.id === entry.slot_id)
+        const slot = lunchSlot() ?? slots.find((s) => s.id === entry.slot_id && s.is_active)
         if (!slot) return
         insert.mutate(
           buildRows([
@@ -328,7 +329,7 @@ export function usePlanActions() {
             },
           ]),
         )
-        toast.show(tr.entry.leftoverAdded)
+        toast.show(tr.entry.leftoverAdded(slot.label))
       },
 
       /** Öğün rozetlerini verilen listeye eşitler (Dışarıda ve Sipariş birbirini dışlar). */

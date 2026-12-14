@@ -1,4 +1,4 @@
-import { test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { admin, clearToday, istanbulToday, member, openAs, planner } from './helpers.ts'
 
 // Görsel kontrol için ekran görüntüleri: test-results/screens/
@@ -44,7 +44,10 @@ test('ekran görüntüleri', async ({ browser }) => {
   await ali.page.screenshot({ path: `${OUT}/iphone-kutuphane.png` })
 
   const ayse = await openAs(browser, planner, 'android')
-  await ayse.page.getByRole('region', { name: 'Öğle', exact: true }).getByRole('button', { name: 'Yemek ekle' }).click()
+  // Öğle kapalı: Bugün ekranında görünmemeli
+  await expect(ayse.page.getByRole('region', { name: 'Kahvaltı', exact: true })).toBeVisible()
+  await expect(ayse.page.getByRole('region', { name: 'Öğle', exact: true })).toHaveCount(0)
+  await ayse.page.getByRole('region', { name: 'Kahvaltı', exact: true }).getByRole('button', { name: 'Ekle', exact: true }).click()
   await ayse.page.waitForTimeout(400)
   await ayse.page.screenshot({ path: `${OUT}/android-ekle.png` })
   await ayse.page.keyboard.press('Escape')
