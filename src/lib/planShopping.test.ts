@@ -32,7 +32,7 @@ describe('buildShoppingLines', () => {
       { dishName: 'B', factor: 1, ingredients: [ing('Un', 750, 'g'), ing('Süt', 500, 'ml')] },
     ])
     expect(lines.find((l) => l.name === 'Un')?.note).toBe('1½ kg')
-    expect(lines.find((l) => l.name === 'Süt')?.note).toBe('1 su bardağı + 500 ml')
+    expect(lines.find((l) => l.name === 'Süt')?.note).toBe('1 su bardağı + 500 ml (0,5 litre)')
   })
 
   it('miktarsız malzemede yalnızca birimi gösterir', () => {

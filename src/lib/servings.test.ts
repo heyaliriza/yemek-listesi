@@ -31,7 +31,14 @@ describe('formatQuantity', () => {
 
   it('1 kg altını grama, 1 litre altını mililitreye çevirir', () => {
     expect(formatQuantity(0.5, 'kg')).toBe('500 g')
-    expect(formatQuantity(0.25, 'litre')).toBe('250 ml')
+    expect(formatQuantity(0.25, 'litre')).toBe('250 ml (0,25 litre)')
+  })
+
+  it('sıvıları mililitre, litresini parantez içinde yazar', () => {
+    expect(formatQuantity(1, 'litre')).toBe('1000 ml (1 litre)')
+    expect(formatQuantity(1500, 'ml')).toBe('1500 ml (1,5 litre)')
+    expect(formatQuantity(400, 'ml')).toBe('400 ml (0,4 litre)')
+    expect(formatQuantity(30, 'ml')).toBe('30 ml')
     expect(formatQuantity(1.5, 'kg')).toBe('1½ kg')
   })
 

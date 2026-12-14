@@ -16,9 +16,19 @@ const FRACTIONS: [number, string][] = [
   [0.75, '¾'],
 ]
 
-/** Ağırlık/hacimde en yakın 5'e (küçükse 1'e) yuvarlanır. */
-const METRIC = new Set(['g', 'gr', 'ml'])
-const BIG_METRIC: Record<string, string> = { kg: 'g', litre: 'ml', lt: 'ml', l: 'ml' }
+/** Ağırlıkta en yakın 5'e (küçükse 1'e) yuvarlanır. */
+const METRIC = new Set(['g', 'gr'])
+const BIG_METRIC: Record<string, string> = { kg: 'g' }
+/** Sıvılar hep mililitre yazılır; litre karşılığı parantez içinde */
+const LIQUID_ML: Record<string, number> = { ml: 1, l: 1000, lt: 1000, litre: 1000 }
+
+/** "400 ml (0,4 litre)"; 100 ml altında litre yazılmaz */
+export function formatMl(ml: number): string {
+  const rounded = roundMetric(ml)
+  if (rounded < 100) return `${rounded} ml`
+  const litre = (rounded / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 2 })
+  return `${rounded} ml (${litre} litre)`
+}
 
 /** "0,75" yerine "¾", "1,5" yerine "1½"; çok küçük miktar sıfıra değil ¼'e yuvarlanır. */
 function formatCount(value: number): string {
@@ -41,6 +51,7 @@ export function formatQuantity(quantity: number | null, unit: string | null): st
   const u = unit?.trim() ?? ''
   const lower = u.toLocaleLowerCase('tr-TR')
 
+  if (lower in LIQUID_ML) return formatMl(quantity * LIQUID_ML[lower]!)
   // 0,5 kg → 500 g; 1,5 kg kalır
   if (lower in BIG_METRIC) {
     if (quantity < 1) return `${roundMetric(quantity * 1000)} ${BIG_METRIC[lower]}`

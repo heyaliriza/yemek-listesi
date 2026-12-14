@@ -57,7 +57,7 @@ export const SEED_DISHES: SeedDish[] = [
   },
   {
     name: 'Domates çorbası', course: 'corba', protein: 'sebze', tags: ['pratik', 'vejetaryen'], prep: 10, cook: 25,
-    ingredients: [['Domates', 6, 'adet', 'M'], ['Un', 2, 'yemek kaşığı', 'B'], ['Tereyağı', 2, 'yemek kaşığı', 'S'], ['Süt', 1, 'su bardağı', 'S'], ['Kaşar peyniri', 50, 'g', 'S']],
+    ingredients: [['Domates', 6, 'adet', 'M'], ['Un', 2, 'yemek kaşığı', 'B'], ['Tereyağı', 2, 'yemek kaşığı', 'S'], ['Süt', 200, 'ml', 'S'], ['Kaşar peyniri', 50, 'g', 'S']],
   },
   {
     name: 'Tavuk suyu çorbası', course: 'corba', protein: 'tavuk', tags: ['kış'], prep: 10, cook: 40, prepAhead: TAVUK,
@@ -73,7 +73,7 @@ export const SEED_DISHES: SeedDish[] = [
   },
   {
     name: 'Mantar çorbası', course: 'corba', protein: 'sebze', tags: ['vejetaryen'], prep: 10, cook: 25,
-    ingredients: [['Kültür mantarı', 400, 'g', 'M'], ['Soğan', 1, 'adet', 'M'], ['Süt', 2, 'su bardağı', 'S'], ['Krema', 1, 'paket', 'S'], ['Un', 2, 'yemek kaşığı', 'B'], ['Tereyağı', 2, 'yemek kaşığı', 'S']],
+    ingredients: [['Kültür mantarı', 400, 'g', 'M'], ['Soğan', 1, 'adet', 'M'], ['Süt', 400, 'ml', 'S'], ['Krema', 1, 'paket', 'S'], ['Un', 2, 'yemek kaşığı', 'B'], ['Tereyağı', 2, 'yemek kaşığı', 'S']],
   },
   {
     name: 'Düğün çorbası', course: 'corba', protein: 'kirmizi_et', tags: ['misafirlik', 'kış'], prep: 15, cook: 90, prepAhead: ET,
@@ -91,7 +91,7 @@ export const SEED_DISHES: SeedDish[] = [
   },
   {
     name: 'Karnıyarık', course: 'ana_yemek', protein: 'kiyma', tags: ['fırın', 'yaz', 'misafirlik'], prep: 30, cook: 40, prepAhead: KIYMA,
-    ingredients: [['Patlıcan', 6, 'adet', 'M'], ['Kıyma', 300, 'g', 'K'], ['Soğan', 1, 'adet', 'M'], ['Domates', 2, 'adet', 'M'], ['Sivri biber', 4, 'adet', 'M'], ['Sarımsak', 2, 'diş', 'M'], ['Domates salçası', 1, 'yemek kaşığı', 'B'], ['Sıvı yağ', 1, 'su bardağı', 'B']],
+    ingredients: [['Patlıcan', 6, 'adet', 'M'], ['Kıyma', 300, 'g', 'K'], ['Soğan', 1, 'adet', 'M'], ['Domates', 2, 'adet', 'M'], ['Sivri biber', 4, 'adet', 'M'], ['Sarımsak', 2, 'diş', 'M'], ['Domates salçası', 1, 'yemek kaşığı', 'B'], ['Sıvı yağ', 200, 'ml', 'B']],
   },
   {
     name: 'Etli taze fasulye', course: 'ana_yemek', protein: 'kirmizi_et', tags: ['yaz'], prep: 20, cook: 60, prepAhead: ET,
@@ -119,7 +119,7 @@ export const SEED_DISHES: SeedDish[] = [
   },
   {
     name: 'Hünkâr beğendi', course: 'ana_yemek', protein: 'kirmizi_et', tags: ['misafirlik', 'kış'], prep: 30, cook: 90, prepAhead: ET,
-    ingredients: [['Kuşbaşı et', 500, 'g', 'K'], ['Patlıcan', 5, 'adet', 'M'], ['Süt', 2, 'su bardağı', 'S'], ['Kaşar peyniri', 100, 'g', 'S'], ['Un', 2, 'yemek kaşığı', 'B'], ['Tereyağı', 3, 'yemek kaşığı', 'S'], ['Soğan', 1, 'adet', 'M'], ['Domates', 2, 'adet', 'M']],
+    ingredients: [['Kuşbaşı et', 500, 'g', 'K'], ['Patlıcan', 5, 'adet', 'M'], ['Süt', 400, 'ml', 'S'], ['Kaşar peyniri', 100, 'g', 'S'], ['Un', 2, 'yemek kaşığı', 'B'], ['Tereyağı', 3, 'yemek kaşığı', 'S'], ['Soğan', 1, 'adet', 'M'], ['Domates', 2, 'adet', 'M']],
   },
   {
     name: 'Mantı', course: 'ana_yemek', protein: 'kiyma', tags: ['misafirlik'], prep: 15, cook: 20,
@@ -139,7 +139,7 @@ export const SEED_DISHES: SeedDish[] = [
   },
   {
     name: 'Patlıcan musakka', course: 'ana_yemek', protein: 'kiyma', tags: ['yaz', 'fırın'], prep: 25, cook: 45, prepAhead: KIYMA,
-    ingredients: [['Patlıcan', 5, 'adet', 'M'], ['Kıyma', 300, 'g', 'K'], ['Soğan', 1, 'adet', 'M'], ['Domates', 2, 'adet', 'M'], ['Sivri biber', 3, 'adet', 'M'], ['Domates salçası', 1, 'yemek kaşığı', 'B'], ['Sıvı yağ', 1, 'su bardağı', 'B']],
+    ingredients: [['Patlıcan', 5, 'adet', 'M'], ['Kıyma', 300, 'g', 'K'], ['Soğan', 1, 'adet', 'M'], ['Domates', 2, 'adet', 'M'], ['Sivri biber', 3, 'adet', 'M'], ['Domates salçası', 1, 'yemek kaşığı', 'B'], ['Sıvı yağ', 200, 'ml', 'B']],
   },
   {
     name: 'Fırında balık', course: 'ana_yemek', protein: 'balik', tags: ['fırın', 'hafif'], prep: 15, cook: 30,
@@ -147,7 +147,7 @@ export const SEED_DISHES: SeedDish[] = [
   },
   {
     name: 'Hamsi tava', course: 'ana_yemek', protein: 'balik', tags: ['kış', 'pratik'], prep: 15, cook: 15,
-    ingredients: [['Hamsi', 1, 'kg', 'K'], ['Mısır unu', 1, 'su bardağı', 'B'], ['Sıvı yağ', 1, 'su bardağı', 'B'], ['Limon', 1, 'adet', 'M'], ['Roka', 1, 'demet', 'M']],
+    ingredients: [['Hamsi', 1, 'kg', 'K'], ['Mısır unu', 1, 'su bardağı', 'B'], ['Sıvı yağ', 200, 'ml', 'B'], ['Limon', 1, 'adet', 'M'], ['Roka', 1, 'demet', 'M']],
   },
   {
     name: 'Etli bezelye', course: 'ana_yemek', protein: 'kirmizi_et', tags: ['pratik'], prep: 15, cook: 50, prepAhead: ET,
@@ -201,61 +201,61 @@ export const SEED_DISHES: SeedDish[] = [
   },
   {
     name: 'Su böreği', course: 'yan_yemek', protein: 'hamur_isi', tags: ['misafirlik', 'fırın'], prep: 45, cook: 45,
-    ingredients: [['Su böreği yufkası', 1, 'paket', 'F'], ['Beyaz peynir', 300, 'g', 'S'], ['Yumurta', 3, 'adet', 'S'], ['Süt', 1, 'su bardağı', 'S'], ['Tereyağı', 125, 'g', 'S'], ['Maydanoz', 0.5, 'demet', 'M']],
+    ingredients: [['Su böreği yufkası', 1, 'paket', 'F'], ['Beyaz peynir', 300, 'g', 'S'], ['Yumurta', 3, 'adet', 'S'], ['Süt', 200, 'ml', 'S'], ['Tereyağı', 125, 'g', 'S'], ['Maydanoz', 0.5, 'demet', 'M']],
   },
   {
     name: 'Patates püresi', course: 'yan_yemek', protein: 'yok', tags: ['pratik', 'vejetaryen'], prep: 10, cook: 25,
-    ingredients: [['Patates', 6, 'adet', 'M'], ['Süt', 1, 'su bardağı', 'S'], ['Tereyağı', 2, 'yemek kaşığı', 'S']],
+    ingredients: [['Patates', 6, 'adet', 'M'], ['Süt', 200, 'ml', 'S'], ['Tereyağı', 2, 'yemek kaşığı', 'S']],
   },
   {
     name: 'Sigara böreği', course: 'yan_yemek', protein: 'hamur_isi', tags: ['misafirlik'], prep: 20, cook: 20,
-    ingredients: [['Yufka', 2, 'adet', 'F'], ['Beyaz peynir', 250, 'g', 'S'], ['Maydanoz', 0.5, 'demet', 'M'], ['Sıvı yağ', 2, 'su bardağı', 'B']],
+    ingredients: [['Yufka', 2, 'adet', 'F'], ['Beyaz peynir', 250, 'g', 'S'], ['Maydanoz', 0.5, 'demet', 'M'], ['Sıvı yağ', 400, 'ml', 'B']],
   },
   {
     name: 'Ispanaklı börek', course: 'yan_yemek', protein: 'hamur_isi', tags: ['fırın', 'kış'], prep: 25, cook: 40,
-    ingredients: [['Yufka', 3, 'adet', 'F'], ['Ispanak', 500, 'g', 'M'], ['Beyaz peynir', 200, 'g', 'S'], ['Yumurta', 2, 'adet', 'S'], ['Süt', 1, 'su bardağı', 'S'], ['Soğan', 1, 'adet', 'M']],
+    ingredients: [['Yufka', 3, 'adet', 'F'], ['Ispanak', 500, 'g', 'M'], ['Beyaz peynir', 200, 'g', 'S'], ['Yumurta', 2, 'adet', 'S'], ['Süt', 200, 'ml', 'S'], ['Soğan', 1, 'adet', 'M']],
   },
   {
     name: 'Fırın makarna', course: 'yan_yemek', protein: 'hamur_isi', tags: ['fırın'], prep: 15, cook: 35,
-    ingredients: [['Makarna', 500, 'g', 'B'], ['Süt', 3, 'su bardağı', 'S'], ['Kaşar peyniri', 150, 'g', 'S'], ['Yumurta', 2, 'adet', 'S'], ['Un', 2, 'yemek kaşığı', 'B'], ['Tereyağı', 2, 'yemek kaşığı', 'S']],
+    ingredients: [['Makarna', 500, 'g', 'B'], ['Süt', 600, 'ml', 'S'], ['Kaşar peyniri', 150, 'g', 'S'], ['Yumurta', 2, 'adet', 'S'], ['Un', 2, 'yemek kaşığı', 'B'], ['Tereyağı', 2, 'yemek kaşığı', 'S']],
   },
   {
     name: 'Patates kızartması', course: 'yan_yemek', protein: 'yok', tags: ['pratik'], prep: 10, cook: 20,
-    ingredients: [['Patates', 5, 'adet', 'M'], ['Sıvı yağ', 3, 'su bardağı', 'B']],
+    ingredients: [['Patates', 5, 'adet', 'M'], ['Sıvı yağ', 600, 'ml', 'B']],
   },
 
   // --- Zeytinyağlılar ---------------------------------------------------------
   {
     name: 'Zeytinyağlı taze fasulye', course: 'zeytinyagli', protein: 'sebze', tags: ['yaz', 'vejetaryen'], prep: 20, cook: 50,
-    ingredients: [['Taze fasulye', 750, 'g', 'M'], ['Domates', 3, 'adet', 'M'], ['Soğan', 2, 'adet', 'M'], ['Zeytinyağı', 0.5, 'su bardağı', 'B'], ['Şeker', 1, 'tatlı kaşığı', 'B']],
+    ingredients: [['Taze fasulye', 750, 'g', 'M'], ['Domates', 3, 'adet', 'M'], ['Soğan', 2, 'adet', 'M'], ['Zeytinyağı', 100, 'ml', 'B'], ['Şeker', 1, 'tatlı kaşığı', 'B']],
   },
   {
     name: 'Zeytinyağlı enginar', course: 'zeytinyagli', protein: 'sebze', tags: ['hafif', 'vejetaryen'], prep: 20, cook: 40,
-    ingredients: [['Enginar', 6, 'adet', 'M'], ['Havuç', 1, 'adet', 'M'], ['Patates', 1, 'adet', 'M'], ['Bezelye', 0.5, 'su bardağı', 'D'], ['Limon', 2, 'adet', 'M'], ['Dereotu', 1, 'demet', 'M'], ['Zeytinyağı', 0.5, 'su bardağı', 'B']],
+    ingredients: [['Enginar', 6, 'adet', 'M'], ['Havuç', 1, 'adet', 'M'], ['Patates', 1, 'adet', 'M'], ['Bezelye', 0.5, 'su bardağı', 'D'], ['Limon', 2, 'adet', 'M'], ['Dereotu', 1, 'demet', 'M'], ['Zeytinyağı', 100, 'ml', 'B']],
   },
   {
     name: 'Yaprak sarma', course: 'zeytinyagli', protein: 'sebze', tags: ['misafirlik', 'vejetaryen'], prep: 60, cook: 50,
-    ingredients: [['Salamura asma yaprağı', 1, 'kavanoz', 'B'], ['Baldo pirinç', 2, 'su bardağı', 'B'], ['Soğan', 3, 'adet', 'M'], ['Kuş üzümü', 2, 'yemek kaşığı', 'B'], ['Dolmalık fıstık', 2, 'yemek kaşığı', 'B'], ['Zeytinyağı', 1, 'su bardağı', 'B'], ['Limon', 1, 'adet', 'M'], ['Dereotu', 1, 'demet', 'M']],
+    ingredients: [['Salamura asma yaprağı', 1, 'kavanoz', 'B'], ['Baldo pirinç', 2, 'su bardağı', 'B'], ['Soğan', 3, 'adet', 'M'], ['Kuş üzümü', 2, 'yemek kaşığı', 'B'], ['Dolmalık fıstık', 2, 'yemek kaşığı', 'B'], ['Zeytinyağı', 200, 'ml', 'B'], ['Limon', 1, 'adet', 'M'], ['Dereotu', 1, 'demet', 'M']],
   },
   {
     name: 'Zeytinyağlı biber dolma', course: 'zeytinyagli', protein: 'sebze', tags: ['yaz', 'misafirlik', 'vejetaryen'], prep: 30, cook: 45,
-    ingredients: [['Dolmalık biber', 10, 'adet', 'M'], ['Pirinç', 1.5, 'su bardağı', 'B'], ['Soğan', 2, 'adet', 'M'], ['Domates', 1, 'adet', 'M'], ['Kuş üzümü', 1, 'yemek kaşığı', 'B'], ['Zeytinyağı', 0.5, 'su bardağı', 'B'], ['Dereotu', 0.5, 'demet', 'M']],
+    ingredients: [['Dolmalık biber', 10, 'adet', 'M'], ['Pirinç', 1.5, 'su bardağı', 'B'], ['Soğan', 2, 'adet', 'M'], ['Domates', 1, 'adet', 'M'], ['Kuş üzümü', 1, 'yemek kaşığı', 'B'], ['Zeytinyağı', 100, 'ml', 'B'], ['Dereotu', 0.5, 'demet', 'M']],
   },
   {
     name: 'Zeytinyağlı barbunya', course: 'zeytinyagli', protein: 'bakliyat', tags: ['vejetaryen'], prep: 15, cook: 60, prepAhead: ISLAT('Barbunyayı'),
-    ingredients: [['Kuru barbunya', 2, 'su bardağı', 'B'], ['Havuç', 1, 'adet', 'M'], ['Patates', 1, 'adet', 'M'], ['Soğan', 1, 'adet', 'M'], ['Domates', 2, 'adet', 'M'], ['Zeytinyağı', 0.5, 'su bardağı', 'B']],
+    ingredients: [['Kuru barbunya', 2, 'su bardağı', 'B'], ['Havuç', 1, 'adet', 'M'], ['Patates', 1, 'adet', 'M'], ['Soğan', 1, 'adet', 'M'], ['Domates', 2, 'adet', 'M'], ['Zeytinyağı', 100, 'ml', 'B']],
   },
   {
     name: 'Zeytinyağlı pırasa', course: 'zeytinyagli', protein: 'sebze', tags: ['kış', 'hafif', 'vejetaryen'], prep: 15, cook: 35,
-    ingredients: [['Pırasa', 1, 'kg', 'M'], ['Havuç', 2, 'adet', 'M'], ['Pirinç', 2, 'yemek kaşığı', 'B'], ['Limon', 1, 'adet', 'M'], ['Zeytinyağı', 0.5, 'su bardağı', 'B'], ['Şeker', 1, 'tatlı kaşığı', 'B']],
+    ingredients: [['Pırasa', 1, 'kg', 'M'], ['Havuç', 2, 'adet', 'M'], ['Pirinç', 2, 'yemek kaşığı', 'B'], ['Limon', 1, 'adet', 'M'], ['Zeytinyağı', 100, 'ml', 'B'], ['Şeker', 1, 'tatlı kaşığı', 'B']],
   },
   {
     name: 'İmam bayıldı', course: 'zeytinyagli', protein: 'sebze', tags: ['yaz', 'vejetaryen'], prep: 30, cook: 45,
-    ingredients: [['Patlıcan', 6, 'adet', 'M'], ['Soğan', 3, 'adet', 'M'], ['Domates', 3, 'adet', 'M'], ['Sarımsak', 5, 'diş', 'M'], ['Sivri biber', 3, 'adet', 'M'], ['Zeytinyağı', 1, 'su bardağı', 'B'], ['Maydanoz', 0.5, 'demet', 'M']],
+    ingredients: [['Patlıcan', 6, 'adet', 'M'], ['Soğan', 3, 'adet', 'M'], ['Domates', 3, 'adet', 'M'], ['Sarımsak', 5, 'diş', 'M'], ['Sivri biber', 3, 'adet', 'M'], ['Zeytinyağı', 200, 'ml', 'B'], ['Maydanoz', 0.5, 'demet', 'M']],
   },
   {
     name: 'Zeytinyağlı kereviz', course: 'zeytinyagli', protein: 'sebze', tags: ['kış', 'vejetaryen'], prep: 20, cook: 40,
-    ingredients: [['Kereviz', 2, 'adet', 'M'], ['Havuç', 1, 'adet', 'M'], ['Patates', 1, 'adet', 'M'], ['Portakal', 1, 'adet', 'M'], ['Limon', 1, 'adet', 'M'], ['Zeytinyağı', 0.5, 'su bardağı', 'B']],
+    ingredients: [['Kereviz', 2, 'adet', 'M'], ['Havuç', 1, 'adet', 'M'], ['Patates', 1, 'adet', 'M'], ['Portakal', 1, 'adet', 'M'], ['Limon', 1, 'adet', 'M'], ['Zeytinyağı', 100, 'ml', 'B']],
   },
   {
     name: 'Zeytinyağlı kabak', course: 'zeytinyagli', protein: 'sebze', tags: ['yaz', 'pratik', 'vejetaryen'], prep: 10, cook: 25,
@@ -307,11 +307,11 @@ export const SEED_DISHES: SeedDish[] = [
   // --- Tatlılar ---------------------------------------------------------------
   {
     name: 'Sütlaç', course: 'tatli', protein: 'yok', tags: ['vejetaryen'], prep: 10, cook: 45,
-    ingredients: [['Süt', 1, 'litre', 'S'], ['Pirinç', 0.5, 'su bardağı', 'B'], ['Şeker', 1, 'su bardağı', 'B'], ['Pirinç unu', 2, 'yemek kaşığı', 'B'], ['Vanilya', 1, 'paket', 'B']],
+    ingredients: [['Süt', 1000, 'ml', 'S'], ['Pirinç', 0.5, 'su bardağı', 'B'], ['Şeker', 1, 'su bardağı', 'B'], ['Pirinç unu', 2, 'yemek kaşığı', 'B'], ['Vanilya', 1, 'paket', 'B']],
   },
   {
     name: 'İrmik helvası', course: 'tatli', protein: 'yok', tags: ['pratik', 'vejetaryen'], prep: 5, cook: 25,
-    ingredients: [['İrmik', 1, 'su bardağı', 'B'], ['Süt', 2, 'su bardağı', 'S'], ['Şeker', 1, 'su bardağı', 'B'], ['Tereyağı', 100, 'g', 'S'], ['Dolmalık fıstık', 2, 'yemek kaşığı', 'B']],
+    ingredients: [['İrmik', 1, 'su bardağı', 'B'], ['Süt', 400, 'ml', 'S'], ['Şeker', 1, 'su bardağı', 'B'], ['Tereyağı', 100, 'g', 'S'], ['Dolmalık fıstık', 2, 'yemek kaşığı', 'B']],
   },
   {
     name: 'Revani', course: 'tatli', protein: 'yok', tags: ['fırın', 'misafirlik'], prep: 15, cook: 35,
@@ -327,11 +327,11 @@ export const SEED_DISHES: SeedDish[] = [
   },
   {
     name: 'Keşkül', course: 'tatli', protein: 'yok', tags: ['vejetaryen'], prep: 10, cook: 25,
-    ingredients: [['Süt', 1, 'litre', 'S'], ['Badem', 0.5, 'su bardağı', 'B'], ['Şeker', 1, 'su bardağı', 'B'], ['Pirinç unu', 3, 'yemek kaşığı', 'B'], ['Hindistan cevizi', 2, 'yemek kaşığı', 'B']],
+    ingredients: [['Süt', 1000, 'ml', 'S'], ['Badem', 0.5, 'su bardağı', 'B'], ['Şeker', 1, 'su bardağı', 'B'], ['Pirinç unu', 3, 'yemek kaşığı', 'B'], ['Hindistan cevizi', 2, 'yemek kaşığı', 'B']],
   },
   {
     name: 'Un helvası', course: 'tatli', protein: 'yok', tags: ['kış'], prep: 5, cook: 30,
-    ingredients: [['Un', 2, 'su bardağı', 'B'], ['Tereyağı', 125, 'g', 'S'], ['Süt', 1.5, 'su bardağı', 'S'], ['Şeker', 1.5, 'su bardağı', 'B']],
+    ingredients: [['Un', 2, 'su bardağı', 'B'], ['Tereyağı', 125, 'g', 'S'], ['Süt', 300, 'ml', 'S'], ['Şeker', 1.5, 'su bardağı', 'B']],
   },
   {
     name: 'Ayva tatlısı', course: 'tatli', protein: 'yok', tags: ['kış', 'fırın', 'misafirlik'], prep: 15, cook: 60,
@@ -349,7 +349,7 @@ export const SEED_DISHES: SeedDish[] = [
   },
   {
     name: 'Pişi', course: 'kahvaltilik', protein: 'hamur_isi', tags: ['misafirlik'], prep: 75, cook: 20, prepAhead: ['Hamuru mayalanmaya bırak', 1],
-    ingredients: [['Un', 3, 'su bardağı', 'B'], ['Kuru maya', 1, 'paket', 'B'], ['Süt', 1, 'su bardağı', 'S'], ['Şeker', 1, 'tatlı kaşığı', 'B'], ['Sıvı yağ', 2, 'su bardağı', 'B']],
+    ingredients: [['Un', 3, 'su bardağı', 'B'], ['Kuru maya', 1, 'paket', 'B'], ['Süt', 200, 'ml', 'S'], ['Şeker', 1, 'tatlı kaşığı', 'B'], ['Sıvı yağ', 400, 'ml', 'B']],
   },
   {
     name: 'Gözleme', course: 'kahvaltilik', protein: 'hamur_isi', tags: ['misafirlik'], prep: 20, cook: 20,

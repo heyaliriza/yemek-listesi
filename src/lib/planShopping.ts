@@ -111,8 +111,7 @@ interface Amount {
 function formatAmount(family: string, amount: Amount): string | null {
   if (amount.total === 0) return amount.unit || null
   if (family === 'g') return amount.total >= 1000 ? formatQuantity(amount.total / 1000, 'kg') : formatQuantity(amount.total, 'g')
-  if (family === 'ml')
-    return amount.total >= 1000 ? formatQuantity(amount.total / 1000, 'litre') : formatQuantity(amount.total, 'ml')
+  if (family === 'ml') return formatQuantity(amount.total, 'ml')
   return formatQuantity(amount.total, amount.unit || null)
 }
 
