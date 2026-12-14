@@ -131,7 +131,7 @@ Alt alan adı için barındırma servisinin verdiği hedefe bir **CNAME** kaydı
 
 ### Kontrol listesi
 
-- [ ] `https://<alan-adı>/robots.txt` → `Disallow: /`
+- [ ] `https://<alan-adı>/robots.txt` → `Allow: /` (`Disallow: /` olursa arama motorları noindex başlığını göremez)
 - [ ] Yanıt başlıklarında `Content-Security-Policy`, `Strict-Transport-Security`, `X-Robots-Tag: noindex`
 - [ ] Giriş yapmadan `/bugun` → giriş ekranına yönlendiriyor
 - [ ] Bir telefonda eklenen yemek diğerinde yenilemeden görünüyor

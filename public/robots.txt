@@ -1,2 +1,6 @@
+# Taramaya izin verilir: arama motorları ancak sayfayı okuyabilirse her yanıttaki
+# "X-Robots-Tag: noindex" başlığını ve <meta name="robots"> etiketini görür ve
+# siteyi dizine eklemez. "Disallow: /" bu etiketleri gizler; başka bir sitede
+# bağlantı varsa adres yine de arama sonuçlarına düşebilir.
 User-agent: *
-Disallow: /
+Allow: /

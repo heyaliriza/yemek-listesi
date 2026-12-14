@@ -11,6 +11,9 @@ test('güvenlik başlıkları ve arama motoru engeli', async ({ request }) => {
   expect(h['referrer-policy']).toBe('no-referrer')
   expect(h['permissions-policy']).toContain('camera=()')
 
+  // Tarama serbest kalmalı; robots.txt engellerse arama motorları noindex başlığını göremez.
   const robots = await request.get('/robots.txt')
-  expect(await robots.text()).toContain('Disallow: /')
+  const text = await robots.text()
+  expect(text).toMatch(/^Allow: \/$/m)
+  expect(text).not.toMatch(/^Disallow:\s*\/\s*$/m)
 })
