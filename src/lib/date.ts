@@ -35,6 +35,11 @@ export function todayISO(now: Date = new Date()): ISODate {
   return `${parts.year}-${parts.month}-${parts.day}`
 }
 
+/** İstanbul'da şu an, 'yyyy-MM-ddTHH:mm' */
+export function nowLocal(now: Date = new Date()): string {
+  return `${todayISO(now)}T${istanbulTime.format(now)}`
+}
+
 /** İstanbul saatiyle "10:42" */
 export function formatClock(date: Date | number): string {
   return istanbulTime.format(date)
