@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs'
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from '../src/types/database.ts'
 import { REYON, SEED_DISHES } from './seed/dishes.ts'
+import { SEED_RECIPES } from './seed/recipes.ts'
 
 interface UserConfig {
   email: string
@@ -150,8 +151,34 @@ async function main() {
 
   if (household.seeded_at && !forceSeed) {
     console.log('• Kütüphane daha önce eklenmiş (yeniden eklemek için --force-seed)')
-    return
+  } else {
+    await seedDishes(householdId)
   }
+
+  await fillRecipes(householdId)
+}
+
+/** Tarifi boş olan başlangıç yemeklerine tarif yazar; elle düzenlenmiş tariflere dokunmaz. */
+async function fillRecipes(householdId: string) {
+  const { data, error } = await admin
+    .from('dishes')
+    .select('id, name')
+    .eq('household_id', householdId)
+    .is('recipe_notes', null)
+  if (error) throw error
+  const targets = data.filter((d) => SEED_RECIPES[d.name])
+  for (const dish of targets) {
+    const { error: updateError } = await admin
+      .from('dishes')
+      .update({ recipe_notes: SEED_RECIPES[dish.name] })
+      .eq('id', dish.id)
+      .is('recipe_notes', null)
+    if (updateError) throw updateError
+  }
+  console.log(targets.length ? `✓ ${targets.length} yemeğe tarif eklendi` : '• Tarifler güncel')
+}
+
+async function seedDishes(householdId: string) {
 
   const { data: existing, error: existingError } = await admin
     .from('dishes')
