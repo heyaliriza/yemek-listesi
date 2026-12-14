@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, CalendarPlus, Clock, ExternalLink, Pencil, Search, Star } from 'lucide-react'
+import { Archive, ArchiveRestore, CalendarPlus, ChefHat, Clock, ExternalLink, Pencil, Search, Star } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { PageHeader } from '@/components/PageHeader'
@@ -147,6 +147,12 @@ export function DishDetailPage() {
 
         <section aria-label={tr.library.method}>
           <h2 className="mb-2 text-lg font-semibold">{tr.library.method}</h2>
+          {dish.recipe_notes && (
+            <Link to={`/kutuphane/${dish.id}/pisir?kisi=${servings}`} className={cn(ui.btnPrimary, 'mb-4 w-full')}>
+              <ChefHat className="size-5" aria-hidden />
+              {tr.cook.start}
+            </Link>
+          )}
           {dish.recipe_notes ? (
             <div className="recipe">
               <Markdown text={dish.recipe_notes} />

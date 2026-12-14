@@ -286,6 +286,26 @@ export const tr = {
     added: 'Plana eklendi',
   },
 
+  cook: {
+    start: 'Pişirmeye başla',
+    eyebrow: 'Pişirme modu',
+    screenOn: 'ekran açık',
+    exit: 'Pişirme modundan çık',
+    step: (n: number) => `${n}. adım`,
+    progress: (done: number, total: number) => `${done}/${total}`,
+    startTimer: (minutes: number) =>
+      minutes >= 60 && minutes % 60 === 0
+        ? `${minutes / 60} saat`
+        : minutes >= 60
+          ? `${Math.floor(minutes / 60)} sa ${minutes % 60} dk`
+          : `${minutes} dk`,
+    timers: 'Zamanlayıcılar',
+    timeUp: (label: string) => `Süre doldu: ${label}`,
+    ok: 'Tamam',
+    cancelTimer: (label: string) => `${label} zamanlayıcısını iptal et`,
+    tips: 'Püf noktası',
+  },
+
   shopping: {
     title: 'Alışveriş',
     pending: (n: number) => (n === 0 ? 'Alınacak bir şey yok' : `${n} ürün alınacak`),

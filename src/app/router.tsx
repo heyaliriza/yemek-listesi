@@ -34,6 +34,10 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import('@/features/library/DishDetailPage')).DishDetailPage }),
       },
       {
+        path: 'kutuphane/:dishId/pisir',
+        lazy: async () => ({ Component: (await import('@/features/library/CookPage')).CookPage }),
+      },
+      {
         path: 'kutuphane/:dishId/duzenle',
         lazy: async () => ({ Component: (await import('@/features/library/DishFormPage')).DishFormPage }),
       },
