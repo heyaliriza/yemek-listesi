@@ -6,3 +6,6 @@
 
 [build.environment]
   NODE_VERSION = "24"
+  # Herkese açık değerler (tarayıcıya zaten gider). Gizli anahtarlar buraya ASLA yazılmaz.
+  VITE_SUPABASE_URL = "https://fuebsouhencqqctwbpzf.supabase.co"
+  VITE_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_A2LNr-EMyGwMqbNv7b90Yw_DBsua88v"
