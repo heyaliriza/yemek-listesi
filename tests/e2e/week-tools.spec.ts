@@ -73,6 +73,22 @@ test('geçen haftanın yemekleri bu haftanın boş öğünlerine kopyalanır', a
   await expect(sheet.getByRole('radio', { name: /Geçen hafta/ })).toHaveAttribute('aria-checked', 'true')
   await expect(sheet.getByRole('radio', { name: /Geçen hafta/ })).toContainText('4 yemek')
   await expect(sheet).toContainText('1 yemek dolu ya da dışarıda')
+
+  // Tersi: pazartesininki pazara; salı dolu olduğu hâlde artık hiçbiri çakışmaz
+  const preview = sheet.getByRole('region', { name: 'Bu haftaya şöyle yazılacak' })
+  await sheet.getByRole('radio', { name: 'Tersi' }).click()
+  await expect(preview.getByRole('listitem').filter({ hasText: 'Paz' })).toContainText('Kuru fasulye, Pirinç pilavı')
+  await expect(preview.getByRole('listitem').filter({ hasText: 'Cts' })).toContainText('Tavuk sote')
+  await expect(sheet.getByRole('button', { name: '4 yemeği kopyala' })).toBeVisible()
+  // Karışık: yeniden karıştırılabilir
+  await sheet.getByRole('radio', { name: 'Karışık' }).click()
+  await expect(sheet.getByRole('button', { name: 'Yeniden karıştır' })).toBeVisible()
+  await expect(preview.getByRole('listitem').first()).toBeVisible()
+  await ayse.page.waitForTimeout(400)
+  await ayse.page.screenshot({ path: 'test-results/screens/android-hafta-kopyala-karisik.png' })
+
+  await sheet.getByRole('radio', { name: 'Aynısı' }).click()
+  await expect(preview.getByRole('listitem').filter({ hasText: 'Pzt' })).toContainText('Kuru fasulye')
   await ayse.page.waitForTimeout(400)
   await ayse.page.screenshot({ path: 'test-results/screens/android-hafta-kopyala.png' })
   await sheet.getByRole('button', { name: '3 yemeği kopyala' }).click()

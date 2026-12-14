@@ -20,8 +20,28 @@ interface FlagLike {
   kind: string
 }
 
+/** Günler nasıl dizilsin: aynı gün, ters sıra (Pzt↔Paz) ya da karışık */
+export type CopyOrder = 'same' | 'reverse' | 'shuffle'
+
+const IDENTITY = [0, 1, 2, 3, 4, 5, 6] as const
+
 /**
- * Bir haftanın yemeklerini başka haftaya taşınacak şekilde hazırlar.
+ * Kaynak haftanın gün sırası (0 = Pzt) → hedef haftada hangi güne.
+ * Karışık: hiçbir gün yerinde kalmaz (Sattolo karıştırması).
+ */
+export function dayOrder(order: CopyOrder, random: () => number = Math.random): number[] {
+  if (order === 'same') return [...IDENTITY]
+  if (order === 'reverse') return IDENTITY.map((d) => 6 - d)
+  const days = [...IDENTITY] as number[]
+  for (let i = days.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * i)
+    ;[days[i], days[j]] = [days[j]!, days[i]!]
+  }
+  return days
+}
+
+/**
+ * Bir haftanın yemekleri başka haftaya taşınacak şekilde hazırlar.
  * Yalnızca boş öğünlere yazılır; dolu, dışarıda ya da sipariş işaretli öğünlere dokunulmaz.
  * "Dünden kalan"lar ve atlananlar kopyalanmaz.
  */
@@ -32,8 +52,10 @@ export function planWeekCopy<E extends EntryLike>(options: {
   targetEntries: readonly EntryLike[]
   targetFlags: readonly FlagLike[]
   activeSlotIds: readonly string[]
+  /** dayOrder() sonucu; verilmezse her yemek aynı güne */
+  days?: readonly number[]
 }) {
-  const { source, sourceStart, targetStart, targetEntries, targetFlags, activeSlotIds } = options
+  const { source, sourceStart, targetStart, targetEntries, targetFlags, activeSlotIds, days = IDENTITY } = options
   const active = new Set(activeSlotIds)
   const at = (date: string, slot: string) => `${date}|${slot}`
   const taken = new Set([
@@ -42,13 +64,13 @@ export function planWeekCopy<E extends EntryLike>(options: {
   ])
   const shift = (date: ISODate) => {
     const offset = Math.round((Date.parse(date) - Date.parse(sourceStart)) / 86_400_000)
-    return addDaysISO(targetStart, offset)
+    return addDaysISO(targetStart, days[offset] ?? offset)
   }
 
   const copies = source
     .filter((e) => !e.leftover_of && e.status !== 'skipped' && active.has(e.slot_id))
     .filter((e) => !taken.has(at(shift(e.date), e.slot_id)))
-    .sort((a, b) => a.date.localeCompare(b.date) || a.sort_order - b.sort_order)
+    .sort((a, b) => shift(a.date).localeCompare(shift(b.date)) || a.sort_order - b.sort_order)
     .map((e) => ({
       date: shift(e.date),
       slot_id: e.slot_id,

@@ -1,8 +1,9 @@
 import { useQueries } from '@tanstack/react-query'
+import { Shuffle } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Sheet } from '@/components/Sheet'
 import { Skeleton } from '@/components/States'
-import { ui } from '@/components/ui'
+import { chip, ui } from '@/components/ui'
 import { useDishMap } from '@/data/dishes'
 import { useHousehold } from '@/data/household'
 import { fetchPlan, planKey, type PlanRange } from '@/data/plan'
@@ -10,12 +11,12 @@ import { usePlanSheets } from '@/features/plan/PlanSheets'
 import { useOnline } from '@/hooks/useOnline'
 import { tr } from '@/i18n/tr'
 import { cn } from '@/lib/cn'
-import { countCopyable, planWeekCopy } from '@/lib/copyWeek'
-import { addDaysISO, formatWeekRange, type ISODate } from '@/lib/date'
+import { countCopyable, dayOrder, planWeekCopy, type CopyOrder } from '@/lib/copyWeek'
+import { addDaysISO, formatWeekdayShort, formatWeekRange, type ISODate } from '@/lib/date'
 import type { Course } from '@/lib/enums'
-import { sortMenu } from '@/lib/menu'
 
 const WEEKS_BACK = 4
+const ORDERS: CopyOrder[] = ['same', 'reverse', 'shuffle']
 
 /** Geçmiş 4 haftadan birini seçip bu haftanın boş öğünlerine kopyalar. */
 export function CopyWeekSheet({
@@ -46,6 +47,12 @@ export function CopyWeekSheet({
   const [picked, setPicked] = useState<number | null>(null)
   const choice = picked ?? (firstWithFood >= 0 ? firstWithFood : null)
   const source = choice != null ? weeks[choice]?.data : undefined
+  const [order, setOrder] = useState<CopyOrder>('same')
+  const [days, setDays] = useState(() => dayOrder('same'))
+  const pickOrder = (next: CopyOrder) => {
+    setOrder(next)
+    setDays(dayOrder(next))
+  }
 
   const plan = useMemo(
     () =>
@@ -57,17 +64,24 @@ export function CopyWeekSheet({
             targetEntries: target.entries,
             targetFlags: target.flags,
             activeSlotIds: activeSlots.map((s) => s.id),
+            days,
           })
         : null,
-    [source, weekStart, target, activeSlots],
+    [source, weekStart, target, activeSlots, days],
   )
 
-  const preview = source
-    ? sortMenu(source.entries.filter((e) => !e.leftover_of && e.status !== 'skipped'))
-        .map((e) => (e.dish_id ? dishMap.get(e.dish_id)?.name : e.free_text))
-        .filter((n, i, all): n is string => !!n && all.indexOf(n) === i)
-        .slice(0, 12)
-    : []
+  // Hedef haftada gün gün ne yazılacak
+  const preview = useMemo(() => {
+    const byDay = new Map<string, string[]>()
+    for (const c of plan?.copies ?? []) {
+      const name = c.dish_id ? dishMap.get(c.dish_id)?.name : c.free_text
+      if (!name) continue
+      const list = byDay.get(c.date) ?? []
+      if (!list.includes(name)) list.push(name)
+      byDay.set(c.date, list)
+    }
+    return [...byDay].sort(([a], [b]) => a.localeCompare(b))
+  }, [plan, dishMap])
 
   return (
     <Sheet
@@ -126,7 +140,45 @@ export function CopyWeekSheet({
           )
         })}
       </ul>
-      {preview.length > 0 && <p className="mt-3 text-sm text-muted">{preview.join(', ')}</p>}
+
+      <div className="mt-4">
+        <p className={ui.label}>{tr.week.copyOrder}</p>
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={tr.week.copyOrder}>
+          {ORDERS.map((o) => (
+            <button
+              key={o}
+              type="button"
+              role="radio"
+              aria-checked={order === o}
+              className={chip(order === o)}
+              onClick={() => pickOrder(o)}
+            >
+              {tr.week.copyOrders[o]}
+            </button>
+          ))}
+          {order === 'shuffle' && (
+            <button type="button" className={cn(ui.btnGhost, 'min-h-11 text-sm')} onClick={() => pickOrder('shuffle')}>
+              <Shuffle className="size-4" aria-hidden />
+              {tr.week.reshuffle}
+            </button>
+          )}
+        </div>
+        <p className="mt-1.5 text-sm text-muted">{tr.week.copyOrderHints[order]}</p>
+      </div>
+
+      {preview.length > 0 && (
+        <section className="mt-3 rounded-2xl bg-surface-2 p-3" aria-label={tr.week.copyPreview}>
+          <p className="mb-1 text-xs font-semibold tracking-wide text-muted uppercase">{tr.week.copyPreview}</p>
+          <ul className="space-y-1 text-sm">
+            {preview.map(([date, names]) => (
+              <li key={date} className="flex gap-2">
+                <span className="w-9 shrink-0 font-semibold">{formatWeekdayShort(date)}</span>
+                <span className="min-w-0 text-muted">{names.join(', ')}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {plan && plan.skipped > 0 && <p className="mt-2 text-sm text-muted">{tr.week.copySkipped(plan.skipped)}</p>}
     </Sheet>
   )
