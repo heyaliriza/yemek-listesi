@@ -4,9 +4,10 @@ import { Sheet } from '@/components/Sheet'
 import { useToast } from '@/components/Toast'
 import { chip, ui } from '@/components/ui'
 import { DuplicateDishError, useDishActions, useDishes } from '@/data/dishes'
+import { useFreezerItems } from '@/data/freezer'
 import { useHousehold } from '@/data/household'
 import { usePlanRange, type NewEntryInput } from '@/data/plan'
-import type { Dish } from '@/data/types'
+import type { Dish, FreezerItem } from '@/data/types'
 import { useUsage } from '@/data/usage'
 import { useOnline } from '@/hooks/useOnline'
 import { useToday } from '@/hooks/useToday'
@@ -23,6 +24,7 @@ import {
   type Course,
   type Protein,
 } from '@/lib/enums'
+import { freezerAgeDays, freezerAgeText, sortFreezer } from '@/lib/freezer'
 import { normalizeSearch, searchByName } from '@/lib/search'
 import { suggestDishes, type Suggestion, type SuggestReason } from '@/lib/suggest'
 import type { UsageStats } from '@/lib/usage'
@@ -51,6 +53,7 @@ export function AddDishSheet({ open, onClose, date, slotId }: Props) {
   const { createDish } = useDishActions()
   const { data: dishes = [] } = useDishes()
   const usage = useUsage()
+  const { data: freezer } = useFreezerItems()
   const today = useToday()
   const online = useOnline()
   const toast = useToast()
@@ -309,6 +312,7 @@ export function AddDishSheet({ open, onClose, date, slotId }: Props) {
         </>
       ) : (
         <BrowseSections
+          freezer={freezer ?? []}
           suggestions={suggestions}
           active={active}
           dishById={dishById}
@@ -406,6 +410,7 @@ function reasonText(reason: SuggestReason): string {
 }
 
 function BrowseSections({
+  freezer,
   suggestions,
   active,
   dishById,
@@ -415,6 +420,7 @@ function BrowseSections({
   isSelected,
   onToggle,
 }: {
+  freezer: FreezerItem[]
   suggestions: Suggestion<Dish>[]
   active: Dish[]
   dishById: Map<string, Dish>
@@ -441,8 +447,31 @@ function BrowseSections({
 
   const reasons = new Map(suggestions.map((s) => [s.dish.id, reasonText(s.reason)]))
 
+  // Dondurucudaki, kütüphaneye bağlı yemekler (en eskisi önce; aynı yemek bir kez)
+  const frozen = new Map<string, FreezerItem>()
+  for (const item of sortFreezer(freezer)) {
+    if (item.dish_id && !frozen.has(item.dish_id)) frozen.set(item.dish_id, item)
+  }
+  const frozenDishes = pick([...frozen.keys()])
+
   return (
     <div className="space-y-4">
+      {frozenDishes.length > 0 && (
+        <section aria-label={tr.freezer.inPlanSection}>
+          <h3 className={cn(ui.sectionTitle, 'mb-1 text-accent')}>🧊 {tr.freezer.inPlanSection}</h3>
+          <DishList
+            dishes={frozenDishes}
+            isSelected={isSelected}
+            onToggle={onToggle}
+            usage={usage}
+            today={today}
+            subtitle={(dish) => {
+              const item = frozen.get(dish.id)
+              return item ? tr.freezer.inPlanSubtitle(item.portions, freezerAgeText(freezerAgeDays(item, today))) : ''
+            }}
+          />
+        </section>
+      )}
       {suggestions.length > 0 && (
         <section aria-label={tr.addSheet.suggestions}>
           <h3 className={cn(ui.sectionTitle, 'mb-1 text-accent')}>✨ {tr.addSheet.suggestions}</h3>

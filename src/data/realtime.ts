@@ -61,6 +61,12 @@ export function useRealtimeSync(householdId: string, myUserId: string) {
       shoppingTimer = window.setTimeout(() => void qc.invalidateQueries({ queryKey: ['shopping'] }), 150)
     }
 
+    let freezerTimer: number | undefined
+    const refreshFreezer = () => {
+      window.clearTimeout(freezerTimer)
+      freezerTimer = window.setTimeout(() => void qc.invalidateQueries({ queryKey: ['freezer'] }), 150)
+    }
+
     const onEntryChange = (payload: RealtimePostgresChangesPayload<PlanEntry>) => {
       if (payload.eventType !== 'DELETE' && payload.new.updated_by && payload.new.updated_by !== myUserId) {
         markRemoteChange(payload.new.id)
@@ -81,11 +87,15 @@ export function useRealtimeSync(householdId: string, myUserId: string) {
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'shopping_items', filter }, refreshShopping)
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'shopping_items', filter }, refreshShopping)
         .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'shopping_items' }, refreshShopping)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'freezer_items', filter }, refreshFreezer)
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'freezer_items', filter }, refreshFreezer)
+        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'freezer_items' }, refreshFreezer)
         .subscribe((status) => {
           // Bağlantı (yeniden) kurulunca arada kaçan değişiklikleri al.
           if (status === 'SUBSCRIBED') {
             refresh()
             refreshShopping()
+            refreshFreezer()
           }
         })
     }
@@ -116,6 +126,7 @@ export function useRealtimeSync(householdId: string, myUserId: string) {
     return () => {
       window.clearTimeout(refreshTimer)
       window.clearTimeout(shoppingTimer)
+      window.clearTimeout(freezerTimer)
       document.removeEventListener('visibilitychange', onVisibility)
       window.removeEventListener('online', onOnline)
       if (channel) void supabase.removeChannel(channel)

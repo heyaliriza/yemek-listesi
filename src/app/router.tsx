@@ -46,6 +46,10 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import('@/features/more/MorePage')).MorePage }),
       },
       {
+        path: 'daha/dondurucu',
+        lazy: async () => ({ Component: (await import('@/features/freezer/FreezerPage')).FreezerPage }),
+      },
+      {
         path: 'daha/profil',
         lazy: async () => ({ Component: (await import('@/features/more/ProfilePage')).ProfilePage }),
       },

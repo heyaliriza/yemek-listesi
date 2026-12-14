@@ -1,9 +1,10 @@
-import { ChevronRight, LogOut, Smartphone, UserRound } from 'lucide-react'
+import { ChevronRight, LogOut, Smartphone, Snowflake, UserRound } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Avatar } from '@/components/Avatar'
 import { PageHeader } from '@/components/PageHeader'
 import { ui } from '@/components/ui'
+import { useFreezerItems } from '@/data/freezer'
 import { useHousehold } from '@/data/household'
 import { signOut } from '@/features/auth/AuthProvider'
 import { tr } from '@/i18n/tr'
@@ -12,6 +13,7 @@ import { cn } from '@/lib/cn'
 export function MorePage() {
   const { me, members, household } = useHousehold()
   const navigate = useNavigate()
+  const { data: freezer } = useFreezerItems()
 
   const onSignOut = async () => {
     if (!window.confirm(tr.auth.signOutConfirm)) return
@@ -38,6 +40,15 @@ export function MorePage() {
         </div>
 
         <ul className={cn(ui.card, 'divide-y divide-line')}>
+          <Row
+            to="/daha/dondurucu"
+            icon={<Snowflake />}
+            label={tr.freezer.moreLabel}
+            detail={freezer ? tr.freezer.count(freezer.length) : undefined}
+          />
+        </ul>
+
+        <ul className={cn(ui.card, 'divide-y divide-line')}>
           <Row to="/daha/profil" icon={<UserRound />} label={tr.more.profile} />
           <Row to="/daha/kurulum" icon={<Smartphone />} label={tr.more.install} />
         </ul>
@@ -53,12 +64,13 @@ export function MorePage() {
   )
 }
 
-function Row({ to, icon, label }: { to: string; icon: ReactNode; label: string }) {
+function Row({ to, icon, label, detail }: { to: string; icon: ReactNode; label: string; detail?: string }) {
   return (
     <li>
       <Link to={to} className="flex min-h-14 items-center gap-3 px-4 [&>svg]:size-5 [&>svg]:text-muted">
         {icon}
         <span className="flex-1 font-medium">{label}</span>
+        {detail && <span className="text-sm text-muted">{detail}</span>}
         <ChevronRight className="text-muted" aria-hidden />
       </Link>
     </li>

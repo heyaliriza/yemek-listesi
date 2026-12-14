@@ -15,3 +15,4 @@ export interface DishWithIngredients extends Dish {
   dish_ingredients: DishIngredient[]
 }
 export type ShoppingItem = Tables['shopping_items']['Row']
+export type FreezerItem = Tables['freezer_items']['Row']
