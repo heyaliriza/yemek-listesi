@@ -143,6 +143,26 @@ isOneToOne: false
       referencedColumns: ["id","household_id"]
     }
                   ]
+                },"shopping_items": {
+                  Row: {
+                    "checked_at": string | null,"checked_by": string | null,"created_at": string,"created_by": string | null,"household_id": string,"id": string,"name": string,"note": string | null,"shop_category": Database["public"]['Enums']["shop_category"],"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checked_at"?: string | null,"checked_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"household_id": string,"id"?: string,"name": string,"note"?: string | null,"shop_category"?: Database["public"]['Enums']["shop_category"],"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "checked_at"?: string | null,"checked_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"household_id"?: string,"id"?: string,"name"?: string,"note"?: string | null,"shop_category"?: Database["public"]['Enums']["shop_category"],"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shopping_items_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"slot_flags": {
                   Row: {
                     "created_at": string,"created_by": string | null,"date": string,"guests_count": number | null,"household_id": string,"id": string,"kind": Database["public"]['Enums']["slot_flag_kind"],"note": string | null,"slot_id": string,"updated_at": string,"updated_by": string | null

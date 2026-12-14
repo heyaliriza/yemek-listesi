@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(21);
+select plan(25);
 
 -- ---------------------------------------------------------------------------
 -- Kurulum (postgres rolüyle, RLS devre dışı)
@@ -41,6 +41,9 @@ insert into public.plan_entries (household_id, date, slot_id, dish_id, course) v
 
 insert into public.slot_flags (household_id, date, slot_id, kind, guests_count) values
   ('aaaaaaaa-0000-0000-0000-00000000000a', '2026-12-12', 'aaaaaaaa-1111-0000-0000-000000000001', 'guests', 4);
+
+insert into public.shopping_items (id, household_id, name, shop_category) values
+  ('aaaaaaaa-3333-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-00000000000a', 'Süt', 'sut_sarkuteri');
 
 -- Yardımcılar (işlem sonunda geri alınır)
 create schema tests;
@@ -142,6 +145,14 @@ select results_eq(
   'Üçüncü kullanıcı hiçbir plan satırını güncelleyemez'
 );
 
+select throws_ok(
+  $$ insert into public.shopping_items (household_id, name)
+     values ('aaaaaaaa-0000-0000-0000-00000000000a', 'Sızma') $$,
+  '42501',
+  null,
+  'Üçüncü kullanıcı başka hanenin alışveriş listesine yazamaz'
+);
+
 select results_eq(
   $$ with d as (delete from public.dishes returning 1) select count(*)::int from d $$,
   $$ values (0) $$,
@@ -165,6 +176,12 @@ select is(
   'Başka hanenin üyesi A hanesinin istatistiklerini göremez'
 );
 
+select is(
+  (select count(*)::int from public.shopping_items where household_id = 'aaaaaaaa-0000-0000-0000-00000000000a'),
+  0,
+  'Başka hanenin üyesi A hanesinin alışveriş listesini göremez'
+);
+
 -- households + 1 üye + 1 öğün + 1 yemek
 select is(tests.visible_rows(), 4::bigint, 'B hanesinin üyesi yalnızca kendi hanesinin satırlarını görür');
 
@@ -182,8 +199,8 @@ select throws_ok(
 -- ---------------------------------------------------------------------------
 set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
 
--- 1 hane + 2 üye + 1 öğün + 1 yemek + 1 malzeme + 1 plan + 1 rozet
-select is(tests.visible_rows(), 8::bigint, 'Planlayıcı kendi hanesinin tüm satırlarını görür');
+-- 1 hane + 2 üye + 1 öğün + 1 yemek + 1 malzeme + 1 plan + 1 rozet + 1 alışveriş
+select is(tests.visible_rows(), 9::bigint, 'Planlayıcı kendi hanesinin tüm satırlarını görür');
 
 select is(
   (select times_made from public.dish_usage where dish_id = 'aaaaaaaa-2222-0000-0000-000000000001'),
@@ -235,6 +252,18 @@ select results_eq(
      ) select count(*)::int from u $$,
   $$ values (0) $$,
   'Üye başkasının profilini değiştiremez'
+);
+
+select lives_ok(
+  $$ update public.shopping_items set checked_at = now(), checked_by = '11111111-1111-1111-1111-111111111111'
+     where id = 'aaaaaaaa-3333-0000-0000-000000000001' $$,
+  'Üye alışveriş listesindeki ürünü alındı olarak işaretleyebilir'
+);
+
+select is(
+  (select checked_by from public.shopping_items where id = 'aaaaaaaa-3333-0000-0000-000000000001'),
+  '22222222-2222-2222-2222-222222222222'::uuid,
+  '"Kim aldı" istemciden taklit edilemez, oturumdaki kullanıcı yazılır'
 );
 
 select * from finish();
