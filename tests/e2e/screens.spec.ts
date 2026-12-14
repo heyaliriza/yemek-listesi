@@ -16,7 +16,6 @@ test.beforeAll(async () => {
   const tomorrow = new Date(Date.parse(`${today}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
   await admin.from('plan_entries').delete().eq('date', tomorrow)
   const rows = [
-    [today, 'kahvalti', 'Menemen'],
     [today, 'aksam', 'Mercimek çorbası'],
     [today, 'aksam', 'Karnıyarık'],
     [today, 'aksam', 'Pirinç pilavı'],
@@ -44,10 +43,11 @@ test('ekran görüntüleri', async ({ browser }) => {
   await ali.page.screenshot({ path: `${OUT}/iphone-kutuphane.png` })
 
   const ayse = await openAs(browser, planner, 'android')
-  // Öğle kapalı: Bugün ekranında görünmemeli
-  await expect(ayse.page.getByRole('region', { name: 'Kahvaltı', exact: true })).toBeVisible()
+  // Günde tek öğün: kahvaltı ve öğle görünmemeli
+  await expect(ayse.page.getByRole('region', { name: 'Öğün', exact: true })).toBeVisible()
+  await expect(ayse.page.getByRole('region', { name: 'Kahvaltı', exact: true })).toHaveCount(0)
   await expect(ayse.page.getByRole('region', { name: 'Öğle', exact: true })).toHaveCount(0)
-  await ayse.page.getByRole('region', { name: 'Kahvaltı', exact: true }).getByRole('button', { name: 'Ekle', exact: true }).click()
+  await ayse.page.getByRole('region', { name: 'Öğün', exact: true }).getByRole('button', { name: 'Ekle', exact: true }).click()
   await ayse.page.waitForTimeout(400)
   await ayse.page.screenshot({ path: `${OUT}/android-ekle.png` })
   await ayse.page.keyboard.press('Escape')

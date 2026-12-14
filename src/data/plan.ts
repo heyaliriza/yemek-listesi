@@ -341,7 +341,7 @@ export function usePlanActions() {
             },
           ]),
         )
-        toast.show(tr.entry.leftoverAdded(slot.label))
+        toast.show(tr.entry.leftoverAdded)
       },
 
       /** Öğün rozetlerini verilen listeye eşitler (Dışarıda ve Sipariş birbirini dışlar). */

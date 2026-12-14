@@ -99,7 +99,7 @@ export function PrepCard({ entries, today, tomorrow }: { entries: PlanEntry[]; t
             ? tr.today.prepNow
             : task.dueAt
               ? tr.today.prepAt(dayWord(task.dueAt.slice(0, 10)), task.dueAt.slice(11, 16))
-              : tr.today.prepBefore(dayWord(task.date), task.slotLabel)
+              : tr.today.prepBefore(dayWord(task.date))
           return (
             <li key={taskKey(task)}>
               <button
@@ -125,7 +125,7 @@ export function PrepCard({ entries, today, tomorrow }: { entries: PlanEntry[]; t
                     {!isDone && (
                       <span className={cn('font-semibold', task.due ? 'text-accent' : 'text-fg')}>{when} · </span>
                     )}
-                    {tr.today.prepFor(task.dishName, dayWord(task.date), task.slotLabel)}
+                    {tr.today.prepFor(task.dishName, dayWord(task.date))}
                   </span>
                 </span>
               </button>

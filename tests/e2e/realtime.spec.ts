@@ -12,17 +12,17 @@ test('planlayıcının eklediği yemek diğer telefonda yenilemeden görünür',
   const ali = await openAs(browser, member, 'iphone')
   const ayse = await openAs(browser, planner, 'android')
 
-  await expect(slot(ali.page, 'Akşam')).toContainText('Henüz plan yok')
+  await expect(slot(ali.page, 'Öğün')).toContainText('Henüz plan yok')
 
-  await slot(ayse.page, 'Akşam').getByRole('button', { name: 'Yemek ekle' }).click()
+  await slot(ayse.page, 'Öğün').getByRole('button', { name: 'Yemek ekle' }).click()
   const sheet = ayse.page.getByRole('dialog')
   await sheet.getByPlaceholder('Yemek ara…').fill('mercimek corba')
   await sheet.getByRole('checkbox', { name: /Mercimek çorbası/ }).click()
   await sheet.getByRole('button', { name: 'Ekle (1)' }).click()
 
-  await expect(slot(ayse.page, 'Akşam')).toContainText('Mercimek çorbası')
-  await expect(slot(ali.page, 'Akşam')).toContainText('Mercimek çorbası', { timeout: 8_000 })
-  await expect(slot(ali.page, 'Akşam')).toContainText(`${planner.display_name} güncelledi`)
+  await expect(slot(ayse.page, 'Öğün')).toContainText('Mercimek çorbası')
+  await expect(slot(ali.page, 'Öğün')).toContainText('Mercimek çorbası', { timeout: 8_000 })
+  await expect(slot(ali.page, 'Öğün')).toContainText(`${planner.display_name} güncelledi`)
 
   expect(ali.problems, 'iPhone konsol hataları').toEqual([])
   expect(ayse.problems, 'Android konsol hataları').toEqual([])

@@ -38,12 +38,12 @@ test('yarınki yemeğin hazırlığı Bugün ekranında saatiyle görünür ve i
   const card = ayse.page.getByRole('region', { name: 'Önceden yapılacaklar' })
   await expect(card).toContainText('Kıymayı dondurucudan çıkar')
   await expect(card).toContainText('Yarın 11:30')
-  await expect(card).toContainText('Karnıyarık · Yarın akşam')
+  await expect(card).toContainText('Karnıyarık · yarın')
   await ayse.page.screenshot({ path: 'test-results/screens/android-hazirlik.png' })
   await card.getByRole('checkbox', { name: /Kıymayı dondurucudan çıkar/ }).click()
   await expect(card).toHaveCount(0)
   await ayse.page.reload()
-  await expect(ayse.page.getByRole('region', { name: 'Kahvaltı', exact: true })).toBeVisible()
+  await expect(ayse.page.getByRole('region', { name: 'Öğün', exact: true })).toBeVisible()
   await expect(card).toHaveCount(0)
   expect(ayse.problems).toEqual([])
 })
@@ -61,7 +61,7 @@ test('geçen haftanın yemekleri bu haftanın boş öğünlerine kopyalanır', a
     entry(lastMonday, 'Kuru fasulye'),
     entry(lastMonday, 'Pirinç pilavı'),
     entry(addDays(lastMonday, 1), 'Tavuk sote'),
-    entry(addDays(lastMonday, 2), 'Menemen', 'kahvalti'),
+    entry(addDays(lastMonday, 2), 'Menemen'),
   ])
   // Salı akşamı bu hafta dolu: oraya kopyalanmaz
   await admin.from('plan_entries').insert(entry(addDays(thisMonday, 1), 'Mantı'))

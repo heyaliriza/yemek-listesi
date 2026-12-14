@@ -26,9 +26,9 @@ test('yemekten sonra not yazılır, yemek sayfasının geçmişinde görünür; 
   await ayse.page.goto(`/kutuphane/${dish!.id}`)
   await expect(ayse.page.getByText('Patlıcanı fırında közlemek daha hafif oldu')).toBeVisible()
 
-  // Akşamda ana yemek var: öneriler yanına uygun yemekler
+  // Öğünde ana yemek var: öneriler yanına uygun yemekler
   await ayse.page.goto('/bugun')
-  await ayse.page.getByRole('region', { name: 'Akşam', exact: true }).getByRole('button', { name: 'Ekle', exact: true }).click()
+  await ayse.page.getByRole('region', { name: 'Öğün', exact: true }).getByRole('button', { name: 'Ekle', exact: true }).click()
   const suggestions = ayse.page.getByRole('region', { name: 'Ne pişirsem?' })
   await expect(suggestions.getByRole('checkbox')).not.toHaveCount(0)
   await expect(suggestions).toContainText('Ana yemeğin yanına')

@@ -59,7 +59,7 @@ test('dondurucuya konan yemek diğer telefonda görünür, porsiyon düşer, ekl
 
   // Plan yaparken "Dondurucuda var" bölümü
   await ayse.page.goto('/bugun')
-  await ayse.page.getByRole('region', { name: 'Akşam', exact: true }).getByRole('button', { name: 'Yemek ekle' }).click()
+  await ayse.page.getByRole('region', { name: 'Öğün', exact: true }).getByRole('button', { name: 'Yemek ekle' }).click()
   const frozen = ayse.page.getByRole('region', { name: 'Dondurucuda var' })
   await expect(frozen).toContainText('Kuru fasulye')
   await expect(frozen).toContainText('2 porsiyon · bugün kondu')

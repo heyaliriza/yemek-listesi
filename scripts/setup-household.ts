@@ -32,9 +32,10 @@ interface Config {
 }
 
 const DEFAULT_SLOTS = [
-  { key: 'kahvalti', label: 'Kahvaltı', sort_order: 1, default_time: '08:30', is_active: true },
+  { key: 'kahvalti', label: 'Kahvaltı', sort_order: 1, default_time: '08:30', is_active: false },
   { key: 'ogle', label: 'Öğle', sort_order: 2, default_time: '12:30', is_active: false },
-  { key: 'aksam', label: 'Akşam', sort_order: 3, default_time: '19:30', is_active: true },
+  // Tek öğün: günde bir yemek planlanıyor
+  { key: 'aksam', label: 'Öğün', sort_order: 3, default_time: '19:30', is_active: true },
   { key: 'ara', label: 'Ara öğün', sort_order: 4, default_time: '16:00', is_active: false },
 ]
 
