@@ -29,16 +29,22 @@ export function useDishUsage(dishId: string): DishUsage {
   return useUsage().byDish.get(dishId) ?? EMPTY_USAGE
 }
 
-/** Bir yemeğin son yapıldığı günler (yemek detayında) */
+export interface HistoryDay {
+  date: ISODate
+  /** o gün yazılan "Nasıldı?" notları */
+  reviews: string[]
+}
+
+/** Bir yemeğin son yapıldığı günler ve notları (yemek detayında) */
 export function useDishHistory(dishId: string | undefined, limit = 5) {
   const today = useToday()
   return useQuery({
     queryKey: ['usage', 'history', dishId, today],
     enabled: !!dishId,
-    queryFn: async (): Promise<ISODate[]> => {
+    queryFn: async (): Promise<HistoryDay[]> => {
       const { data, error } = await supabase
         .from('plan_entries')
-        .select('date')
+        .select('date, review')
         .eq('dish_id', dishId!)
         .neq('status', 'skipped')
         .is('leftover_of', null)
@@ -46,7 +52,13 @@ export function useDishHistory(dishId: string | undefined, limit = 5) {
         .order('date', { ascending: false })
         .limit(limit * 3)
       if (error) throw error
-      return [...new Set(data.map((r) => r.date))].slice(0, limit)
+      const days = new Map<ISODate, string[]>()
+      for (const row of data) {
+        const reviews = days.get(row.date) ?? []
+        if (row.review) reviews.push(row.review)
+        days.set(row.date, reviews)
+      }
+      return [...days.entries()].slice(0, limit).map(([date, reviews]) => ({ date, reviews }))
     },
   })
 }

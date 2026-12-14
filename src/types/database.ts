@@ -101,14 +101,14 @@ isOneToOne: false
                   ]
                 },"plan_entries": {
                   Row: {
-                    "cook_user_id": string | null,"course": Database["public"]['Enums']["course"],"created_at": string,"created_by": string | null,"date": string,"dish_id": string | null,"free_text": string | null,"household_id": string,"id": string,"leftover_of": string | null,"note": string | null,"servings": number | null,"slot_id": string,"sort_order": number,"status": Database["public"]['Enums']["entry_status"],"updated_at": string,"updated_by": string | null
+                    "cook_user_id": string | null,"course": Database["public"]['Enums']["course"],"created_at": string,"created_by": string | null,"date": string,"dish_id": string | null,"free_text": string | null,"household_id": string,"id": string,"leftover_of": string | null,"note": string | null,"review": string | null,"servings": number | null,"slot_id": string,"sort_order": number,"status": Database["public"]['Enums']["entry_status"],"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "cook_user_id"?: string | null,"course"?: Database["public"]['Enums']["course"],"created_at"?: string,"created_by"?: string | null,"date": string,"dish_id"?: string | null,"free_text"?: string | null,"household_id": string,"id"?: string,"leftover_of"?: string | null,"note"?: string | null,"servings"?: number | null,"slot_id": string,"sort_order"?: number,"status"?: Database["public"]['Enums']["entry_status"],"updated_at"?: string,"updated_by"?: string | null
+                    "cook_user_id"?: string | null,"course"?: Database["public"]['Enums']["course"],"created_at"?: string,"created_by"?: string | null,"date": string,"dish_id"?: string | null,"free_text"?: string | null,"household_id": string,"id"?: string,"leftover_of"?: string | null,"note"?: string | null,"review"?: string | null,"servings"?: number | null,"slot_id": string,"sort_order"?: number,"status"?: Database["public"]['Enums']["entry_status"],"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "cook_user_id"?: string | null,"course"?: Database["public"]['Enums']["course"],"created_at"?: string,"created_by"?: string | null,"date"?: string,"dish_id"?: string | null,"free_text"?: string | null,"household_id"?: string,"id"?: string,"leftover_of"?: string | null,"note"?: string | null,"servings"?: number | null,"slot_id"?: string,"sort_order"?: number,"status"?: Database["public"]['Enums']["entry_status"],"updated_at"?: string,"updated_by"?: string | null
+                    "cook_user_id"?: string | null,"course"?: Database["public"]['Enums']["course"],"created_at"?: string,"created_by"?: string | null,"date"?: string,"dish_id"?: string | null,"free_text"?: string | null,"household_id"?: string,"id"?: string,"leftover_of"?: string | null,"note"?: string | null,"review"?: string | null,"servings"?: number | null,"slot_id"?: string,"sort_order"?: number,"status"?: Database["public"]['Enums']["entry_status"],"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {

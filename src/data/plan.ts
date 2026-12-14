@@ -106,6 +106,7 @@ function entryPayload(e: PlanEntry) {
     status: e.status,
     leftover_of: e.leftover_of,
     note: e.note,
+    review: e.review,
   }
 }
 
@@ -162,7 +163,7 @@ export interface NewEntryInput {
 }
 
 export type EntryPatch = Partial<
-  Pick<PlanEntry, 'date' | 'slot_id' | 'servings' | 'cook_user_id' | 'note' | 'status' | 'sort_order' | 'course'>
+  Pick<PlanEntry, 'date' | 'slot_id' | 'servings' | 'cook_user_id' | 'note' | 'review' | 'status' | 'sort_order' | 'course'>
 >
 
 export interface FlagInput {
@@ -255,6 +256,7 @@ export function usePlanActions() {
           status: 'planned',
           leftover_of: input.leftover_of ?? null,
           note: input.note?.trim() || null,
+          review: null,
           created_by: me.user_id,
           updated_by: me.user_id,
           created_at: timestamp,

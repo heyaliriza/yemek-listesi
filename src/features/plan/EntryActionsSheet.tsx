@@ -1,4 +1,4 @@
-import { ArrowRightLeft, BookOpen, CircleCheck, CircleDashed, Copy, Settings2, Soup, Trash2 } from 'lucide-react'
+import { ArrowRightLeft, BookOpen, CircleCheck, CircleDashed, Copy, MessageSquareText, Settings2, Soup, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { Sheet } from '@/components/Sheet'
@@ -8,6 +8,7 @@ import { useDishMap } from '@/data/dishes'
 import { useHousehold } from '@/data/household'
 import type { PlanEntry } from '@/data/types'
 import { useOnline } from '@/hooks/useOnline'
+import { useToday } from '@/hooks/useToday'
 import { tr } from '@/i18n/tr'
 import { cn } from '@/lib/cn'
 import { addDaysISO, formatDayLong, weekStartISO } from '@/lib/date'
@@ -17,7 +18,7 @@ import { CookPicker, ServingsStepper } from './fields'
 import { usePlanSheets } from './PlanSheets'
 import { DEFAULT_SERVINGS } from '@/lib/servings'
 
-type Mode = 'menu' | 'move' | 'copy' | 'details'
+type Mode = 'menu' | 'move' | 'copy' | 'details' | 'review'
 
 /** Yemeğe dokununca: Pişti, Taşı, Kopyala, Kalanı yarına ekle, Sil */
 export function EntryActionsSheet({ open, onClose, entry }: { open: boolean; onClose: () => void; entry: PlanEntry }) {
@@ -33,6 +34,8 @@ export function EntryActionsSheet({ open, onClose, entry }: { open: boolean; onC
   const [servings, setServings] = useState(entry.servings)
   const [cook, setCook] = useState(entry.cook_user_id)
   const [note, setNote] = useState(entry.note ?? '')
+  const [review, setReview] = useState(entry.review ?? '')
+  const today = useToday()
 
   const dish = entry.dish_id ? dishMap.get(entry.dish_id) : undefined
   const name = dish?.name ?? entry.free_text ?? '—'
@@ -84,6 +87,45 @@ export function EntryActionsSheet({ open, onClose, entry }: { open: boolean; onC
       >
         <p className="mb-3 text-sm text-muted">{name}</p>
         <DaySlotPicker days={days} value={target} onChange={setTarget} />
+      </Sheet>
+    )
+  }
+
+  if (mode === 'review') {
+    return (
+      <Sheet
+        open={open}
+        onClose={onClose}
+        title={title}
+        footer={
+          <button
+            type="button"
+            className={cn(ui.btnPrimary, 'w-full')}
+            disabled={!online}
+            onClick={() =>
+              run(() => {
+                actions.updateEntry(entry, { review: review.trim() || null })
+                toast.show(tr.entry.reviewSaved)
+              })
+            }
+          >
+            {tr.common.save}
+          </button>
+        }
+      >
+        {subtitle}
+        <label className="block">
+          <span className={ui.label}>{tr.entry.reviewLabel}</span>
+          <textarea
+            className={cn(ui.input, 'min-h-28 py-2')}
+            value={review}
+            onChange={(e) => setReview(e.target.value)}
+            placeholder={tr.entry.reviewPlaceholder}
+            maxLength={300}
+            autoFocus
+          />
+        </label>
+        <p className="mt-2 text-sm text-muted">{tr.entry.reviewHint}</p>
       </Sheet>
     )
   }
@@ -154,6 +196,14 @@ export function EntryActionsSheet({ open, onClose, entry }: { open: boolean; onC
             label={tr.entry.leftoverTomorrow}
             disabled={!online}
             onClick={() => run(() => actions.addLeftover(entry))}
+          />
+        )}
+        {entry.dish_id && entry.date <= today && (
+          <Action
+            icon={<MessageSquareText />}
+            label={entry.review ? tr.entry.reviewEdit : tr.entry.review}
+            disabled={!online}
+            onClick={() => setMode('review')}
           />
         )}
         <Action icon={<Settings2 />} label={tr.entry.editDetails} disabled={!online} onClick={() => setMode('details')} />

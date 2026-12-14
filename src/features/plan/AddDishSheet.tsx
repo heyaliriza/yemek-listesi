@@ -5,14 +5,14 @@ import { useToast } from '@/components/Toast'
 import { chip, ui } from '@/components/ui'
 import { DuplicateDishError, useDishActions, useDishes } from '@/data/dishes'
 import { useHousehold } from '@/data/household'
-import type { NewEntryInput } from '@/data/plan'
+import { usePlanRange, type NewEntryInput } from '@/data/plan'
 import type { Dish } from '@/data/types'
 import { useUsage } from '@/data/usage'
 import { useOnline } from '@/hooks/useOnline'
 import { useToday } from '@/hooks/useToday'
 import { tr } from '@/i18n/tr'
 import { cn } from '@/lib/cn'
-import { formatWeekday, relativeDay, type ISODate } from '@/lib/date'
+import { addDaysISO, diffDays, formatWeekday, relativeDay, weekStartISO, type ISODate } from '@/lib/date'
 import {
   COURSE_EMOJI,
   COURSES,
@@ -24,6 +24,7 @@ import {
   type Protein,
 } from '@/lib/enums'
 import { normalizeSearch, searchByName } from '@/lib/search'
+import { suggestDishes, type Suggestion, type SuggestReason } from '@/lib/suggest'
 import type { UsageStats } from '@/lib/usage'
 import { CookPicker, ServingsStepper } from './fields'
 import { usePlanSheets } from './PlanSheets'
@@ -67,6 +68,24 @@ export function AddDishSheet({ open, onClose, date, slotId }: Props) {
   const dishById = useMemo(() => new Map(dishes.map((d) => [d.id, d])), [dishes])
   const slot = slotById.get(slotId)
   const trimmed = query.trim()
+
+  // Öneriler için aynı haftanın planı (çoğu zaman önbellekte hazırdır)
+  const weekStart = weekStartISO(date)
+  const { data: week } = usePlanRange(weekStart, addDaysISO(weekStart, 6))
+  const suggestions = useMemo(() => {
+    if (!week) return []
+    return suggestDishes({
+      dishes: active,
+      daysSinceMade: (id) => {
+        const last = usage.byDish.get(id)?.lastMade
+        return last ? diffDays(today, last) : null
+      },
+      weekEntries: week.entries,
+      slotEntries: week.entries.filter((e) => e.date === date && e.slot_id === slotId),
+      isBreakfast: slot?.key === 'kahvalti',
+      month: Number(today.slice(5, 7)),
+    })
+  }, [week, active, usage, today, date, slotId, slot?.key])
 
   const results = useMemo(() => (trimmed ? searchByName(active, trimmed).slice(0, 40) : []), [active, trimmed])
   const exactMatch = useMemo(
@@ -290,6 +309,7 @@ export function AddDishSheet({ open, onClose, date, slotId }: Props) {
         </>
       ) : (
         <BrowseSections
+          suggestions={suggestions}
           active={active}
           dishById={dishById}
           usage={usage}
@@ -363,7 +383,30 @@ function ChipRow({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
+function reasonText(reason: SuggestReason): string {
+  const r = tr.addSheet.reason
+  switch (reason.kind) {
+    case 'favoriteForgotten':
+      return r.favoriteForgotten(r.since(reason.days))
+    case 'forgotten':
+      return r.forgotten(r.since(reason.days))
+    case 'proteinMissing':
+      return r.proteinMissing(proteinLabel(reason.protein))
+    case 'season':
+      return r.season(reason.season)
+    case 'sideFor':
+      return r.sideFor
+    case 'favorite':
+      return r.favorite
+    case 'neverMade':
+      return r.neverMade
+    default:
+      return r.fits
+  }
+}
+
 function BrowseSections({
+  suggestions,
   active,
   dishById,
   usage,
@@ -372,6 +415,7 @@ function BrowseSections({
   isSelected,
   onToggle,
 }: {
+  suggestions: Suggestion<Dish>[]
   active: Dish[]
   dishById: Map<string, Dish>
   usage: UsageStats
@@ -395,8 +439,23 @@ function BrowseSections({
     [tr.addSheet.frequent, frequent],
   ]
 
+  const reasons = new Map(suggestions.map((s) => [s.dish.id, reasonText(s.reason)]))
+
   return (
     <div className="space-y-4">
+      {suggestions.length > 0 && (
+        <section aria-label={tr.addSheet.suggestions}>
+          <h3 className={cn(ui.sectionTitle, 'mb-1 text-accent')}>✨ {tr.addSheet.suggestions}</h3>
+          <DishList
+            dishes={suggestions.map((s) => s.dish)}
+            isSelected={isSelected}
+            onToggle={onToggle}
+            usage={usage}
+            today={today}
+            subtitle={(dish) => reasons.get(dish.id) ?? ''}
+          />
+        </section>
+      )}
       {sections
         .filter(([, list]) => list.length > 0)
         .map(([title, list]) => (
@@ -419,12 +478,15 @@ function DishList({
   onToggle,
   usage,
   today,
+  subtitle,
 }: {
   dishes: Dish[]
   isSelected: (key: string) => boolean
   onToggle: (dish: Dish) => void
   usage: UsageStats
   today: ISODate
+  /** varsayılan: son yapılma zamanı */
+  subtitle?: (dish: Dish) => string
 }) {
   return (
     <ul>
@@ -447,7 +509,11 @@ function DishList({
                 <span className="block truncate font-medium">{dish.name}</span>
                 <span className="block truncate text-xs text-muted">
                   {courseLabel(dish.course)} ·{' '}
-                  {lastMade ? tr.addSheet.lastMade(relativeDay(lastMade, today)) : tr.addSheet.neverMade}
+                  {subtitle
+                    ? subtitle(dish)
+                    : lastMade
+                      ? tr.addSheet.lastMade(relativeDay(lastMade, today))
+                      : tr.addSheet.neverMade}
                 </span>
               </span>
               <span

@@ -187,11 +187,16 @@ export function DishDetailPage() {
           </p>
           {history && history.length > 0 && (
             <ul className="mt-2 space-y-1 text-sm text-muted">
-              {history.map((date) => (
+              {history.map(({ date, reviews }) => (
                 <li key={date}>
                   <Link to={`/hafta?gun=${date}`} className="underline-offset-2 hover:underline">
                     {formatDayLong(date)}
                   </Link>
+                  {reviews.map((text) => (
+                    <p key={text} className="mt-0.5 mb-1.5 border-l-2 border-accent/50 pl-2 text-fg">
+                      {text}
+                    </p>
+                  ))}
                 </li>
               ))}
             </ul>
