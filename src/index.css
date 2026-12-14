@@ -33,6 +33,91 @@
   }
 }
 
+/* Uygulama rengi (Görünüm ekranından seçilir, telefonda saklanır) */
+[data-accent='zeytin'] {
+  --accent: #4d6b17;
+  --accent-soft: #e6eed3;
+  --bg: #f8f9f1;
+  --surface-2: #eef0e2;
+  --line: #dfe3cf;
+}
+[data-accent='deniz'] {
+  --accent: #0f6c8a;
+  --accent-soft: #d8edf4;
+  --bg: #f4f9fa;
+  --surface-2: #e6f0f2;
+  --line: #d3e2e6;
+}
+[data-accent='patlican'] {
+  --accent: #6b2fa0;
+  --accent-soft: #ede0f7;
+  --bg: #faf7fc;
+  --surface-2: #f0e9f5;
+  --line: #e2d6ec;
+}
+[data-accent='nar'] {
+  --accent: #b8264a;
+  --accent-soft: #fbe0e7;
+  --bg: #fdf6f7;
+  --surface-2: #f6e9ec;
+  --line: #ecd6dc;
+}
+[data-accent='hardal'] {
+  --accent: #8f6100;
+  --accent-soft: #f8ecc8;
+  --bg: #fcf9ef;
+  --surface-2: #f4eedc;
+  --line: #e8dfc4;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-accent='zeytin'] {
+    --accent: #a3c46b;
+    --accent-soft: #26301a;
+  }
+  [data-accent='deniz'] {
+    --accent: #5fc0de;
+    --accent-soft: #15323b;
+  }
+  [data-accent='patlican'] {
+    --accent: #c39be6;
+    --accent-soft: #2f2140;
+  }
+  [data-accent='nar'] {
+    --accent: #f07c98;
+    --accent-soft: #3d1a24;
+  }
+  [data-accent='hardal'] {
+    --accent: #e7b84a;
+    --accent-soft: #3a2e12;
+  }
+  [data-accent] {
+    --bg: #161311;
+    --surface-2: #2c2723;
+    --line: #3a332e;
+  }
+}
+
+/* Arka plan deseni */
+.pattern-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.16;
+}
+.pattern-bg > span {
+  position: absolute;
+  font-size: 26px;
+  line-height: 1;
+}
+@media (prefers-color-scheme: dark) {
+  .pattern-bg {
+    opacity: 0.1;
+  }
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);

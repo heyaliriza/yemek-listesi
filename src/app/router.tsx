@@ -50,6 +50,10 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import('@/features/freezer/FreezerPage')).FreezerPage }),
       },
       {
+        path: 'daha/gorunum',
+        lazy: async () => ({ Component: (await import('@/features/more/ThemePage')).ThemePage }),
+      },
+      {
         path: 'daha/profil',
         lazy: async () => ({ Component: (await import('@/features/more/ProfilePage')).ProfilePage }),
       },

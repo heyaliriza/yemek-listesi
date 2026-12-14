@@ -1,4 +1,4 @@
-import { ChevronRight, LogOut, Smartphone, Snowflake, UserRound } from 'lucide-react'
+import { ChevronRight, LogOut, Palette, Smartphone, Snowflake, UserRound } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Avatar } from '@/components/Avatar'
@@ -9,11 +9,13 @@ import { useHousehold } from '@/data/household'
 import { signOut } from '@/features/auth/AuthProvider'
 import { tr } from '@/i18n/tr'
 import { cn } from '@/lib/cn'
+import { ACCENTS, PATTERNS, useTheme } from '@/lib/theme'
 
 export function MorePage() {
   const { me, members, household } = useHousehold()
   const navigate = useNavigate()
   const { data: freezer } = useFreezerItems()
+  const theme = useTheme()
 
   const onSignOut = async () => {
     if (!window.confirm(tr.auth.signOutConfirm)) return
@@ -50,6 +52,12 @@ export function MorePage() {
 
         <ul className={cn(ui.card, 'divide-y divide-line')}>
           <Row to="/daha/profil" icon={<UserRound />} label={tr.more.profile} />
+          <Row
+            to="/daha/gorunum"
+            icon={<Palette />}
+            label={tr.theme.title}
+            detail={`${ACCENTS.find((a) => a.id === theme.accent)?.name} · ${PATTERNS.find((p) => p.id === theme.pattern)?.name}`}
+          />
           <Row to="/daha/kurulum" icon={<Smartphone />} label={tr.more.install} />
         </ul>
 

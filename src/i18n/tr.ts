@@ -423,6 +423,15 @@ export const tr = {
     version: (v: string) => `Sürüm ${v}`,
   },
 
+  theme: {
+    title: 'Görünüm',
+    color: 'Uygulama rengi',
+    pattern: 'Arka plan',
+    preview: 'Örnek',
+    previewLine: 'Bugün · Öğün · 2 kişilik',
+    hint: 'Seçtiğin anda uygulanır. Yalnızca bu telefonda geçerli; eşin kendi telefonunda başka bir görünüm seçebilir.',
+  },
+
   profile: {
     title: 'Profil',
     displayName: 'Görünen ad',

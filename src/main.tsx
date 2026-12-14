@@ -8,9 +8,11 @@ import { ToastProvider } from '@/components/Toast'
 import { AuthProvider } from '@/features/auth/AuthProvider'
 import { captureInstallPrompt } from '@/lib/platform'
 import { persister, PERSIST_MAX_AGE, queryClient, shouldPersistQuery } from '@/lib/queryClient'
+import { applyStoredTheme } from '@/lib/theme'
 import './index.css'
 
 captureInstallPrompt()
+applyStoredTheme()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

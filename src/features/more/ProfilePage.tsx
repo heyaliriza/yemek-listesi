@@ -11,7 +11,13 @@ import { tr } from '@/i18n/tr'
 import { cn } from '@/lib/cn'
 import { supabase } from '@/lib/supabase'
 
-const EMOJIS = ['👩‍🍳', '👨‍🍳', '🧑‍🍳', '👩', '👨', '🧔', '👵', '👴', '😺', '🐻', '🦊', '🌻', '🍋', '🫒', '🌶️', '☕']
+const EMOJI_GROUPS: { title: string; emojis: string[] }[] = [
+  { title: 'Kişiler', emojis: ['👩‍🍳', '👨‍🍳', '🧑‍🍳', '👩', '👨', '👱‍♀️', '🧔', '🧕', '👵', '👴', '🥷', '🦸'] },
+  { title: 'Yüzler', emojis: ['😊', '😎', '🤓', '🥰', '😋', '🤤', '😴', '🤠', '🥳', '😇', '🤗', '🙃'] },
+  { title: 'Hayvanlar', emojis: ['😺', '🐶', '🐻', '🦊', '🐼', '🐨', '🐰', '🦉', '🐝', '🐢', '🐧', '🦄'] },
+  { title: 'Yiyecek', emojis: ['🍋', '🫒', '🌶️', '🍅', '🥑', '🍉', '🍓', '🍒', '🧄', '🥐', '🍕', '🌮', '🧁', '🍩', '☕', '🫖'] },
+  { title: 'Doğa', emojis: ['🌻', '🌸', '🌷', '🌵', '🍀', '🍄', '⭐', '🌙', '☀️', '🌈', '🔥', '❄️'] },
+]
 const COLORS = ['#B4441F', '#C2410C', '#B45309', '#4D7C0F', '#047857', '#0E7490', '#1D4ED8', '#7E22CE', '#BE185D']
 
 export function ProfilePage() {
@@ -53,20 +59,27 @@ export function ProfilePage() {
 
         <fieldset>
           <legend className={ui.label}>{tr.profile.emoji}</legend>
-          <div className="grid grid-cols-8 gap-1.5">
-            {EMOJIS.map((e) => (
-              <button
-                key={e}
-                type="button"
-                aria-pressed={emoji === e}
-                onClick={() => setEmoji(emoji === e ? null : e)}
-                className={cn(
-                  'flex aspect-square min-h-11 items-center justify-center rounded-xl border text-2xl',
-                  emoji === e ? 'border-accent bg-accent-soft' : 'border-line',
-                )}
-              >
-                {e}
-              </button>
+          <div className="space-y-3">
+            {EMOJI_GROUPS.map((group) => (
+              <div key={group.title}>
+                <p className="mb-1 text-xs text-muted">{group.title}</p>
+                <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-8">
+                  {group.emojis.map((e) => (
+                    <button
+                      key={e}
+                      type="button"
+                      aria-pressed={emoji === e}
+                      onClick={() => setEmoji(emoji === e ? null : e)}
+                      className={cn(
+                        'flex aspect-square min-h-11 items-center justify-center rounded-xl border text-2xl',
+                        emoji === e ? 'border-accent bg-accent-soft' : 'border-line bg-surface',
+                      )}
+                    >
+                      {e}
+                    </button>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         </fieldset>
