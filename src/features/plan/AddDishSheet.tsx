@@ -27,6 +27,7 @@ import { normalizeSearch, searchByName } from '@/lib/search'
 import type { UsageStats } from '@/lib/usage'
 import { CookPicker, ServingsStepper } from './fields'
 import { usePlanSheets } from './PlanSheets'
+import { DEFAULT_SERVINGS } from '@/lib/servings'
 
 type Selection =
   | { key: string; kind: 'dish'; dish: Dish }
@@ -109,7 +110,7 @@ export function AddDishSheet({ open, onClose, date, slotId }: Props) {
         tags: [],
         prep_minutes: null,
         cook_minutes: null,
-        default_servings: 4,
+        default_servings: DEFAULT_SERVINGS,
         prep_ahead_text: null,
         prep_ahead_hours: null,
         recipe_notes: null,
@@ -248,7 +249,7 @@ export function AddDishSheet({ open, onClose, date, slotId }: Props) {
         <div className="mb-3 space-y-4 rounded-2xl bg-surface-2 p-3">
           <div>
             <p className={ui.label}>{tr.addSheet.servings}</p>
-            <ServingsStepper value={servings} onChange={setServings} placeholder={4} />
+            <ServingsStepper value={servings} onChange={setServings} placeholder={DEFAULT_SERVINGS} />
           </div>
           <div>
             <p className={ui.label}>{tr.addSheet.cook}</p>

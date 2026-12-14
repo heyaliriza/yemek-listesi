@@ -15,6 +15,7 @@ import { COURSE_EMOJI, courseLabel } from '@/lib/enums'
 import { DaySlotPicker, type DaySlot } from './DaySlotPicker'
 import { CookPicker, ServingsStepper } from './fields'
 import { usePlanSheets } from './PlanSheets'
+import { DEFAULT_SERVINGS } from '@/lib/servings'
 
 type Mode = 'menu' | 'move' | 'copy' | 'details'
 
@@ -113,7 +114,7 @@ export function EntryActionsSheet({ open, onClose, entry }: { open: boolean; onC
         <div className="space-y-4">
           <div>
             <p className={ui.label}>{tr.addSheet.servings}</p>
-            <ServingsStepper value={servings} onChange={setServings} placeholder={dish?.default_servings ?? 4} />
+            <ServingsStepper value={servings} onChange={setServings} placeholder={DEFAULT_SERVINGS} />
           </div>
           <div>
             <p className={ui.label}>{tr.addSheet.cook}</p>
@@ -160,7 +161,7 @@ export function EntryActionsSheet({ open, onClose, entry }: { open: boolean; onC
           <Action
             icon={<BookOpen />}
             label={tr.entry.openDish}
-            onClick={() => run(() => navigate(`/kutuphane/${entry.dish_id}`))}
+            onClick={() => run(() => navigate(`/kutuphane/${entry.dish_id}?kisi=${entry.servings ?? DEFAULT_SERVINGS}`))}
           />
         )}
         <Action

@@ -1,27 +1,20 @@
-import { Archive, ArchiveRestore, CalendarPlus, Clock, ExternalLink, Pencil, Star, Users } from 'lucide-react'
+import { Archive, ArchiveRestore, CalendarPlus, Clock, ExternalLink, Pencil, Search, Star } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { PageHeader } from '@/components/PageHeader'
 import { ErrorState, Skeleton } from '@/components/States'
 import { ui } from '@/components/ui'
 import { useDish, useDishActions, useDishMap } from '@/data/dishes'
-import type { DishIngredient } from '@/data/types'
 import { useDishHistory, useDishUsage } from '@/data/usage'
 import { useOnline } from '@/hooks/useOnline'
 import { useToday } from '@/hooks/useToday'
 import { tr } from '@/i18n/tr'
 import { cn } from '@/lib/cn'
 import { formatDayLong, relativeDay } from '@/lib/date'
-import {
-  COURSE_EMOJI,
-  courseLabel,
-  PROTEIN_EMOJI,
-  proteinLabel,
-  SHOP_CATEGORIES,
-  SHOP_CATEGORY_EMOJI,
-  shopCategoryLabel,
-} from '@/lib/enums'
+import { COURSE_EMOJI, courseLabel, PROTEIN_EMOJI, proteinLabel } from '@/lib/enums'
 import { Markdown } from '@/lib/markdown'
+import { DEFAULT_SERVINGS, formatQuantity, MAX_SERVINGS, scaleQuantity } from '@/lib/servings'
+import { ServingsStepper } from '@/features/plan/fields'
 import { PlanDishSheet } from './PlanDishSheet'
 
 export function DishDetailPage() {
@@ -34,6 +27,11 @@ export function DishDetailPage() {
   const online = useOnline()
   const today = useToday()
   const [planning, setPlanning] = useState(false)
+  const [searchParams] = useSearchParams()
+  const [servings, setServings] = useState(() => {
+    const fromUrl = Number(searchParams.get('kisi'))
+    return Number.isInteger(fromUrl) && fromUrl > 0 && fromUrl <= MAX_SERVINGS ? fromUrl : DEFAULT_SERVINGS
+  })
 
   const dish = detail ?? listDish
   if (!dish) {
@@ -47,9 +45,6 @@ export function DishDetailPage() {
   }
 
   const ingredients = detail?.dish_ingredients ?? []
-  const groups = SHOP_CATEGORIES.map((cat) => [cat, ingredients.filter((i) => i.shop_category === cat)] as const).filter(
-    ([, list]) => list.length > 0,
-  )
 
   return (
     <div className="mx-auto max-w-xl pb-8">
@@ -92,7 +87,6 @@ export function DishDetailPage() {
           {dish.cook_minutes != null && (
             <Fact icon={<Clock className="size-4" />} label={tr.library.cookTime} value={tr.library.minutes(dish.cook_minutes)} />
           )}
-          <Fact icon={<Users className="size-4" />} label="" value={tr.library.servings(dish.default_servings)} />
         </dl>
 
         <button
@@ -117,51 +111,67 @@ export function DishDetailPage() {
           </section>
         )}
 
-        <section>
-          <h2 className="mb-2 text-lg font-semibold">{tr.library.ingredients}</h2>
+        <section aria-label={tr.library.ingredients}>
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold">{tr.library.ingredients}</h2>
+            <div className="flex items-center gap-1">
+              <span className="text-sm text-muted">{tr.library.servingsFor}</span>
+              <ServingsStepper value={servings} onChange={(v) => setServings(v ?? DEFAULT_SERVINGS)} placeholder={DEFAULT_SERVINGS} />
+            </div>
+          </div>
           {isPending && !detail ? (
             <Skeleton className="h-24" />
-          ) : groups.length === 0 ? (
+          ) : ingredients.length === 0 ? (
             <p className="text-sm text-muted">{tr.library.noIngredients}</p>
           ) : (
-            <div className="space-y-3">
-              {groups.map(([cat, list]) => (
-                <div key={cat}>
-                  <h3 className={cn(ui.sectionTitle, 'mb-1')}>
-                    {SHOP_CATEGORY_EMOJI[cat]} {shopCategoryLabel(cat)}
-                  </h3>
-                  <ul className={cn(ui.card, 'divide-y divide-line')}>
-                    {list.map((ing) => (
-                      <li key={ing.id} className="flex justify-between gap-3 px-3 py-2">
-                        <span>{ing.name}</span>
-                        <span className="text-muted">{formatQuantity(ing)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-              {ingredients.some((i) => i.is_estimate) && <p className="text-xs text-muted">{tr.library.estimate}</p>}
-            </div>
+            <>
+              <ul className={cn(ui.card, 'divide-y divide-line')}>
+                {ingredients.map((ing) => (
+                  <li key={ing.id} className="flex justify-between gap-3 px-3 py-2.5">
+                    <span>{ing.name}</span>
+                    <span className="shrink-0 font-medium tabular-nums">
+                      {formatQuantity(
+                        ing.quantity == null ? null : scaleQuantity(ing.quantity, dish.default_servings, servings),
+                        ing.unit,
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {ingredients.some((i) => i.is_estimate) && (
+                <p className="mt-1.5 px-1 text-xs text-muted">{tr.library.estimate}</p>
+              )}
+            </>
           )}
         </section>
 
-        {(dish.recipe_notes || dish.recipe_url) && (
-          <section>
-            <h2 className="mb-2 text-lg font-semibold">{tr.library.recipe}</h2>
-            {dish.recipe_notes && <Markdown text={dish.recipe_notes} />}
+        <section aria-label={tr.library.method}>
+          <h2 className="mb-2 text-lg font-semibold">{tr.library.method}</h2>
+          {dish.recipe_notes ? (
+            <div className="recipe">
+              <Markdown text={dish.recipe_notes} />
+            </div>
+          ) : (
+            <p className="text-sm text-muted">{tr.library.noRecipe}</p>
+          )}
+          <div className="mt-3 flex flex-col gap-2">
             {dish.recipe_url && (
-              <a
-                href={dish.recipe_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(ui.btnSecondary, 'mt-3 w-full')}
-              >
+              <a href={dish.recipe_url} target="_blank" rel="noopener noreferrer" className={cn(ui.btnSecondary, 'w-full')}>
                 <ExternalLink className="size-4" aria-hidden />
                 {tr.library.recipeLink}
               </a>
             )}
-          </section>
-        )}
+            <a
+              href={`https://www.google.com/search?q=${encodeURIComponent(`${dish.name} tarifi`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(ui.btnGhost, 'w-full')}
+            >
+              <Search className="size-4" aria-hidden />
+              {tr.library.searchOnline}
+            </a>
+          </div>
+        </section>
 
         <section>
           <h2 className="mb-2 text-lg font-semibold">{tr.library.history}</h2>
@@ -196,14 +206,6 @@ export function DishDetailPage() {
       {planning && <PlanDishSheet dish={dish} open={planning} onClose={() => setPlanning(false)} />}
     </div>
   )
-}
-
-function formatQuantity(ing: DishIngredient): string {
-  if (ing.quantity == null) return ing.unit ?? ''
-  const qty = Number.isInteger(ing.quantity)
-    ? String(ing.quantity)
-    : ing.quantity.toLocaleString('tr-TR', { maximumFractionDigits: 2 })
-  return [qty, ing.unit].filter(Boolean).join(' ')
 }
 
 function Tag({ children }: { children: string }) {

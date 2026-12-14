@@ -174,3 +174,12 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Tarif adımları: mutfakta uzaktan okunacak kadar ferah */
+.recipe ol > li + li {
+  margin-top: 0.75rem;
+}
+.recipe ol > li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}

@@ -22,6 +22,7 @@ import {
   SUGGESTED_TAGS,
 } from '@/lib/enums'
 import { guessShopCategory } from '@/lib/shopCategory'
+import { DEFAULT_SERVINGS } from '@/lib/servings'
 
 export function DishFormPage() {
   const { dishId } = useParams()
@@ -63,7 +64,7 @@ function DishForm({ dish }: { dish?: DishWithIngredients }) {
   const [newTag, setNewTag] = useState('')
   const [prepMinutes, setPrepMinutes] = useState(dish?.prep_minutes?.toString() ?? '')
   const [cookMinutes, setCookMinutes] = useState(dish?.cook_minutes?.toString() ?? '')
-  const [servings, setServings] = useState(dish?.default_servings?.toString() ?? '4')
+  const [servings, setServings] = useState(dish?.default_servings?.toString() ?? String(DEFAULT_SERVINGS))
   const [prepText, setPrepText] = useState(dish?.prep_ahead_text ?? '')
   const [prepHours, setPrepHours] = useState(dish?.prep_ahead_hours?.toString() ?? '')
   const [notes, setNotes] = useState(dish?.recipe_notes ?? '')
@@ -108,7 +109,7 @@ function DishForm({ dish }: { dish?: DishWithIngredients }) {
       tags,
       prep_minutes: toNumber(prepMinutes),
       cook_minutes: toNumber(cookMinutes),
-      default_servings: Math.max(1, Math.round(toNumber(servings) ?? 4)),
+      default_servings: Math.max(1, Math.round(toNumber(servings) ?? DEFAULT_SERVINGS)),
       prep_ahead_text: prepText.trim() || null,
       prep_ahead_hours: prepText.trim() ? toNumber(prepHours) : null,
       recipe_notes: notes.trim() || null,
