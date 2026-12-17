@@ -4,6 +4,14 @@
 Biri planlar, öbürü görür ve ekleme yapabilir; değişiklikler diğer telefona anında düşer.
 
 Uygulama özeldir: kayıt kapalı, arama motorlarına kapalı, veriye yalnızca hanenin iki üyesi erişebilir.
+Kendi haneniz için kurmak isterseniz aşağıdaki "Canlıya alma" adımlarını izleyin; ücretsiz Supabase ve
+Netlify (ya da Cloudflare Pages) planları yeterlidir.
+
+| Bugün | Hafta | Yemek | Alışveriş |
+| --- | --- | --- | --- |
+| ![Bugün](docs/bugun.webp) | ![Hafta](docs/hafta.webp) | ![Yemek](docs/yemek.webp) | ![Alışveriş](docs/alisveris.webp) |
+
+Ekran görüntülerindeki veriler lokal test verisidir.
 
 ## Mimari
 
@@ -157,3 +165,7 @@ Yeni sürüm yayınlandığında uygulamanın altında "Yeni sürüm var" bildir
 
 Bildirimler (Web Push, VAPID anahtarları + Edge Function + pg_cron), alışveriş listesi,
 sürükle-bırak ile taşıma, fotoğraflar (özel bucket + imzalı URL), yorumlar.
+
+## Lisans
+
+[MIT](LICENSE)
